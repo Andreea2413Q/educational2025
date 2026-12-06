@@ -22,7 +22,9 @@
 --color-z-1: 156 39 176;   /* galben deschis luminos */
 }
 
-
+body{
+  @apply bg-navbar;
+}
 
 
 @font-face {

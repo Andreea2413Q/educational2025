@@ -7,12 +7,10 @@
 
 .titlu-fleur {
   font-family: 'Fleur de Leah', cursive, serif;
-  font-size: 26px; 
+  font-size: 32px; 
   font-weight: 500;
   letter-spacing: 5px;
 }
 
-span{
-  @apply text-b4
-}
+
 

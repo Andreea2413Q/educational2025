@@ -1,457 +1,549 @@
-import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
+// Roluri: titluri = magenta (#EE22D3) | subtitluri = cyan (#22d3ee) | evidențieri = auriu (#EE3D22) | fundal = #0f0a1f
+
+// ---------- Componente ----------
+// Card cu border: folosit doar pentru casetele explicative și recapitulare.
+// Culoarea borderului se dă direct în className, la fiecare folosire.
+const Card = ({ children, className = '' }) => (
+  <div className={`rounded-2xl border ${className}`}>{children}</div>
+);
+
+const Dot = ({ hex, size = 32, className = '' }) => (
+  <span
+    className={`inline-block shrink-0 rounded-full   ${className}`}
+    style={{ backgroundColor: hex, width: size, height: size }}
+  />
+);
+
+// punct de listă, cu strălucire în culoarea lui
+const Bullet = ({ color }) => (
+  <span
+    className="mt-2.5 h-2 w-2 shrink-0 rounded-full"
+    style={{ backgroundColor: color, boxShadow: `0 0 8px ${color}` }}
+  />
+);
+
+// auriu = ce trebuie evidențiat
+const Gold = ({ children }) => <strong className="font-semibold text-white">{children}</strong>;
+
+const Hex = ({ children }) => (
+  <code className="inline-block rounded-lg bg-white/5 px-4 py-2 text-center font-mono text-[#EE3D22]">{children}</code>
+);
+
+// titlu de secțiune = magenta
+const Section = ({ id, title, intro, children }) => (
+  <section id={id} className="mb-32">
+    <div className="mx-auto mb-16  ">
+      <h2 className="mb-6 text-xl font-bold text-[#EE22D3] md:text-3xl">{title}</h2>
+      <p className="text-lg leading-relaxed text-white md:text-xl">{intro}</p>
+    </div>
+    {children}
+  </section>
+);
+
+// subtitlu = cyan; border = clasa de culoare a borderului
+const Callout = ({ title, border, children }) => (
+  <Card className={`mx-auto mt-20  p-10 md:p-12  rounded-none border-1 border`}>
+    <h3 className="mb-6 text-2xl font-semibold text-[#22d3ee]">{title}</h3>
+    {children}
+  </Card>
+);
+
+const P = ({ children, className = '' }) => (
+  <p className={`text-lg text-white my-[-1%] ${className}`}>{children}</p>
+);
+
+const SubHeading = ({ children }) => (
+  <h3 className="mb-12 text-center text-2xl font-semibold text-[#22d3ee]">{children}</h3>
+);
+
+// ---------- Pagina ----------
 const FundamentalsPage = () => {
   const navigate = useNavigate();
-  const [activeSection, setActiveSection] = useState('intro');
-
-  // Auto-scroll pentru secțiuni
-  useEffect(() => {
-    const handleScroll = () => {
-      const sections = ['intro', 'primary', 'secondary', 'tertiary', 'wheel', 'properties'];
-      const scrollPosition = window.scrollY + 200;
-
-      sections.forEach(section => {
-        const element = document.getElementById(section);
-        if (element) {
-          const offsetTop = element.offsetTop;
-          const offsetBottom = offsetTop + element.offsetHeight;
-          
-          if (scrollPosition >= offsetTop && scrollPosition < offsetBottom) {
-            setActiveSection(section);
-          }
-        }
-      });
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  const scrollToSection = (sectionId) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
-
-  const primaryColors = [
-    { name: 'Roșu', hex: '#FF0000', description: 'Culoarea energiei și pasiunii' },
-    { name: 'Albastru', hex: '#0000FF', description: 'Culoarea calmului și încrederii' },
-    { name: 'Galben', hex: '#FFFF00', description: 'Culoarea optimismului și creativității' }
-  ];
-
-  const secondaryColors = [
-    { name: 'Verde', hex: '#00FF00', description: 'Roșu + Galben = Echilibru și natură', mix: ['#FF0000', '#FFFF00'] },
-    { name: 'Portocaliu', hex: '#FFA500', description: 'Roșu + Galben = Energie și entuziasm', mix: ['#FF0000', '#FFFF00'] },
-    { name: 'Violet', hex: '#8000FF', description: 'Roșu + Albastru = Mister și spiritualitate', mix: ['#FF0000', '#0000FF'] }
-  ];
-
 
   return (
-    <div className="min-h-screen bg-gradient-to-br w-full  from-slate-900 via-purple-900 to-indigo-900">
-
-
-    
-       <div className="w-[100%]  px-4">
-      <div className="pt-20 pb-16 px-8">
-        <div className="max-w-4xl mx-auto text-center">
-          <div className="flex items-center justify-center gap-4 mb-8">
+    <div className="relative mx-auto min-h-screen w-[95%] overflow-hidden bg-[#0f0a1f]">
+      <div className="relative z-10 px-4">
+        {/* Antet */}
+        <header className="mx-auto w-full px-4 pb-24 pt-24 text-center">
+          <div className="mb-12 text-left">
             <button
               onClick={() => navigate('/teorie')}
-              className="bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-lg transition-colors flex items-center gap-2"
-            >
+              className="rounded-lg border border-[#22d3ee]/60 px-4 py-2 text-[#22d3ee] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#22d3ee] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f0a1f]">
               Înapoi la Teorie
             </button>
-           
           </div>
-          
-          <h1 className="text-3xl md:text-5xl font-bold mb-6 bg-gradient-to-r from-yellow-400  to-white bg-clip-text text-transparent">
-            🔑 Fundamentele Culorilor 🔑
-          </h1>
-          <p className="text-2xl text-white/80 leading-relaxed max-w-3xl mx-auto">
-            Descoperă bazele teoriei culorilor și înțelege cum se construiește întreaga paletă cromatică 
-            pornind de la doar trei culori fundamentale.
+          <h1 className="mb-8 text-3xl font-bold text-[#EE22D3] md:text-5xl">Fundamentele culorilor</h1>
+          <p className=" text-left ml-[10%] text-xl leading-relaxed text-albastru-deschis md:text-2xl">
+            Bazele teoriei culorilor și modul în care se construiește întreaga paletă cromatică
+            pornind de la doar <Gold>trei culori fundamentale</Gold>.
           </p>
-        </div>
-      </div>
+        </header>
 
-      <div className="max-w-6xl mx-auto px-8 pb-20">
-    
-        <section id="intro" className="mb-20">
-          <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-8 border border-white/10">
-            <h2 className="text-4xl font-bold text-white mb-6">⌲ Ce Vei Învăța</h2>
-            <div className="grid md:grid-cols-2 gap-8">
-              <div>
-                <h3 className="text-2xl font-semibold text-white mb-4">Concepte Fundamentale</h3>
-                <ul className="space-y-3 text-white/80 text-lg">
-                  <li className="flex items-start gap-3">
-                    <span className="text-red-400 mt-1">•</span>
-                    <span>Cele 3 culori primare și de ce sunt speciale</span>
+        <main className="mx-auto pb-24">
+          {/* Introducere 
+          <section id="intro" className="mb-32">
+            <h2 className="mb-14 pl-[10%] text-left text-3xl font-bold text-[#EE3D22] md:text-4xl">Ce vei învăța</h2>
+            <div className="mx-auto grid  divide-y divide-white/40 md:grid-cols-2 md:divide-x md:divide-y-0">
+              <div className="px-6 py-10 md:px-14 md:py-4">
+                <h3 className="mb-8 text-2xl font-semibold text-[#22d3ee]">Concepte Fundamentale</h3>
+                <ul className="space-y-5 text-lg leading-relaxed text-white/80">
+                  <li className="flex items-start gap-4"><Bullet color="#EE3D22" />
+                  Cele 3 culori primare și de ce sunt speciale
                   </li>
-                  <li className="flex items-start gap-3">
-                    <span className="text-orange-400 mt-1">•</span>
-                    <span>Cum se formează culorile secundare prin amestec</span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <span className="text-yellow-400 mt-1">•</span>
-                    <span>Culorile terțiare și subtilitățile lor</span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <span className="text-green-400 mt-1">•</span>
-                    <span>Structura și logica cercului cromatic</span>
-                  </li>
-                </ul>
-              </div>
-              <div>
-                <h3 className="text-2xl font-semibold text-white mb-4">Aplicații Practice</h3>
-                <ul className="space-y-3 text-white/80 text-lg">
-                  <li className="flex items-start gap-3">
-                    <span className="text-blue-400 mt-1">•</span>
-                    <span>Cum să combini culorile eficient</span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <span className="text-purple-400 mt-1">•</span>
-                    <span>Proprietățile culorilor: saturație, luminozitate</span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <span className="text-pink-400 mt-1">•</span>
-                    <span>Principiile de bază ale armoniei cromatice</span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <span className="text-cyan-400 mt-1">•</span>
-                    <span>Fundația pentru designul profesional</span>
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </section>
-
-    
-        <section id="primary" className="mb-20">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold text-white mb-4">🔴 Culorile Primare</h2>
-            <p className="text-xl text-white/80 max-w-3xl mx-auto">
-              Culorile primare sunt fundația întregii teorii cromatice. Acestea nu pot fi create prin amestecarea 
-              altor culori și servesc ca punct de plecare pentru createa tuturor celelalte nuanțe.
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-8 mb-12">
-            {primaryColors.map((color, index) => (
-              <div key={index} className="group">
-                <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10 hover:border-white/30 transition-all duration-300">
-                  <div 
-                    className="w-32 h-32 rounded-full mx-auto mb-6 border-4 border-white/20 group-hover:scale-110 transition-transform duration-300"
-                    style={{ backgroundColor: color.hex }}
-                  ></div>
-                  <h3 className="text-2xl font-bold text-white text-center mb-2">{color.name}</h3>
-                  <p className="text-white/70 text-center mb-4 text-lg">{color.description}</p>
-                  <div className="bg-black/30 rounded-lg p-3 text-center">
-                    <span className="text-white/80 font-mono text-base">{color.hex}</span>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="bg-gradient-to-r from-red-500/10 to-blue-500/10 backdrop-blur-sm rounded-2xl p-8 border border-white/10">
-            <h3 className="text-2xl font-semibold text-white mb-4">💡 De Ce Sunt Speciale?</h3>
-            <p className="text-white/80 leading-relaxed text-lg">
-              Culorile primare sunt pure și nu pot fi descompuse în pigmenți mai simpli. Ele formează 
-              vârfurile unui triunghi echilateral, în cercul cromatic și sunt poziționate la 120° una față de alta. 
-              Această distanță egală creează echilibrul perfect și permite generarea tuturor celorlalte culori.
-            </p>
-          </div>
-        </section>
-
-       
-        <section id="secondary" className="mb-20">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold text-white mb-4">🟠 Culorile Secundare</h2>
-            <p className="text-xl text-white/80 max-w-3xl mx-auto">
-              Culorile secundare rezultă din amestecarea în proporții egale a două culori primare. 
-              Acestea se află la jumătatea distanței între culorile primare pe cercul cromatic.
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-8 mb-12">
-            {secondaryColors.map((color, index) => (
-              <div key={index} className="group">
-                <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10 hover:border-white/30 transition-all duration-300">
-                 
-                  <div className="flex items-center justify-center mb-6 gap-2">
-                    <div 
-                      className="w-8 h-8 rounded-full border-2 border-white/20"
-                      style={{ backgroundColor: color.mix[0] }}
-                    ></div>
-                    <span className="text-white text-2xl">+</span>
-                    <div 
-                      className="w-8 h-8 rounded-full border-2 border-white/20"
-                      style={{ backgroundColor: color.mix[1] }}
-                    ></div>
-                    <span className="text-white text-2xl">=</span>
-                    <div 
-                      className="w-12 h-12 rounded-full border-2 border-white/20 group-hover:scale-110 transition-transform duration-300"
-                      style={{ backgroundColor: color.hex }}
-                    ></div>
-                  </div>
+                  <li className="flex items-start gap-4"><Bullet color="#22d3ee" />Cum se formează culorile secundare prin amestec</li>
+                  <li className="flex items-start gap-4"><Bullet color="#EE22D3" />Culorile terțiare și subtilitățile lor</li>
                   
-                  <h3 className="text-2xl font-bold text-white text-center mb-2">{color.name}</h3>
-                  <p className="text-white/70 text-center mb-4 text-base">{color.description}</p>
-                  <div className="bg-black/30 rounded-lg p-3 text-center">
-                    <span className="text-white/80 font-mono text-base">{color.hex}</span>
-                  </div>
-                </div>
+                </ul>
               </div>
-            ))}
-          </div>
-
-          <div className="bg-gradient-to-r from-orange-500/10 to-green-500/10 backdrop-blur-sm rounded-2xl p-8 border border-white/10">
-            <h3 className="text-2xl font-semibold text-white mb-4">🔬 Știința Amestecului</h3>
-            <p className="text-white/80 leading-relaxed mb-4 text-lg">
-              Când amesteci două culori primare, obții o culoare secundară care moștenește caracteristicile 
-              ambelor culori primare. De exemplu, verdele (albastru + galben) combină calmul albastrului cu 
-              energia galbenului, creând o senzație de echilibru și natură.
-            </p>
-            <div className="grid md:grid-cols-3 gap-4 text-base">
-              <div className="bg-orange-500/20 rounded-lg p-3">
-                <strong className="text-orange-300">Portocaliu:</strong> Energie + Căldură
-              </div>
-              <div className="bg-green-500/20 rounded-lg p-3">
-                <strong className="text-green-300">Verde:</strong> Calm + Vitalitate
-              </div>
-              <div className="bg-purple-500/20 rounded-lg p-3">
-                <strong className="text-purple-300">Violet:</strong> Pasiune + Spiritualitate
+              <div className="px-6 py-10 md:px-14 md:py-4">
+                <h3 className="mb-8 text-2xl font-semibold text-[#22d3ee]">Aplicații Practice</h3>
+                <ul className="space-y-5 text-lg leading-relaxed text-white/80">
+                  <li className="flex items-start gap-4"><Bullet color="#EE3D22" />Structura și logica cercului cromatic</li>
+                  <li className="flex items-start gap-4"><Bullet color="#22d3ee" />Proprietățile culorilor: saturație, luminozitate</li>
+                  <li className="flex items-start gap-4"><Bullet color="#EE22D3" />Principiile de bază ale armoniei cromatice</li>
+                
+                </ul>
               </div>
             </div>
-          </div>
-        </section>
+          </section>
+            */}
+          {/* Primare */}
+          <Section
+            id="primary"
+            title="Culorile primare"
+            intro={<>Culorile primare sunt culorile de bază din care se pot obține multe alte culori prin amestecare.
+             Acestea nu pot fi obținute prin amestecarea altor culori și se numesc culori primare: roșu, galben și albastru.
+             Ele sunt baza în crearea culorilor secundare și a altor nuanțe, prin combinarea lor în proporții diferite, 
+              folosite în pictură, desen și alte forme de artă pentru crearea emoțiilor.</>}>
+            <div className="grid md:grid-cols-4">
+              <div className="px-6 py-10 text-center md:px-10 md:py-4">
+                <Dot hex="#FF0000" size={128} className="mb-8" />
+                <h3 className="mb-3 text-2xl font-bold text-[#22d3ee]">Roșu</h3>
+                <p className="mb-6 text-lg text-white/80">
+                 Este o culoare caldă, asociată cu energia, pasiunea, iubirea și puterea. Este o culoare puternică, 
+                ce atrage atenția și poate transmite emoții intense.
+                </p>
+              </div>
+              <div className="px-6 py-10 text-center md:px-10 md:py-4">
+                <Dot hex="#0000FF" size={128} className="mb-8" />
+                <h3 className="mb-3 text-2xl font-bold text-[#22d3ee]">Albastru</h3>
+                <p className="mb-6 text-lg text-white/80">
+                Albastrul este o culoare rece, asociată cu liniștea, calmul, încrederea și stabilitatea. 
+                Aceasta transmite o senzație de relaxare și siguranță.
+                </p>
+              </div>
+              <div className="px-6 py-10 text-center md:px-10 md:py-4">
+                <Dot hex="#FFFF00" size={128} className="mb-8" />
+                <h3 className="mb-3 text-2xl font-bold text-[#22d3ee]">Galben</h3>
+                <p className="mb-6 text-lg text-white/80">Galbenul este o culoare caldă, asociată cu optimismul, 
+                bucuria, energia și creativitatea. Este o culoare luminoasă, care atrage atenția și transmite o stare 
+                de veselie și pozitivitate.</p>
+              </div>
 
-      
-        <section id="tertiary" className="mb-20">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold text-white mb-4">🟡 Culorile Terțiare</h2>
-            <p className="text-xl text-white/80 max-w-3xl mx-auto">
-              Culorile terțiare se formează prin amestecarea unei culori primare cu o culoare secundară adiacentă. 
-              Acestea completează cercul cromatic cu 6 nuanțe suplimentare, oferind o paletă de 12 culori de bază.
-            </p>
-          </div>
-
-          <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-8 border border-white/10 mb-8">
-            <h3 className="text-2xl font-semibold text-white mb-6 text-center">Cele 6 Culori Terțiare</h3>
-            
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
-              {[
-                { name: 'Roșu-Portocaliu', hex: '#FF4500', mix: 'Roșu + Portocaliu' },
-                { name: 'Galben-Portocaliu', hex: '#FFAE00', mix: 'Galben + Portocaliu' },
-                { name: 'Galben-Verde', hex: '#9AFF00', mix: 'Galben + Verde' },
-                { name: 'Albastru-Verde', hex: '#00FF9A', mix: 'Albastru + Verde' },
-                { name: 'Albastru-Violet', hex: '#4000FF', mix: 'Albastru + Violet' },
-                { name: 'Roșu-Violet', hex: '#C000FF', mix: 'Roșu + Violet' }
-              ].map((color, index) => (
-                <div key={index} className="text-center">
-                  <div 
-                    className="w-16 h-16 rounded-full mx-auto mb-3 border-2 border-white/20 hover:scale-110 transition-transform duration-300"
-                    style={{ backgroundColor: color.hex }}
-                  ></div>
-                  <h4 className="text-white font-semibold text-base mb-1">{color.name}</h4>
-                  <p className="text-white/60 text-sm">{color.mix}</p>
-                </div>
-              ))}
+              <div className="px-6 py-10 text-center md:px-10 md:py-4">
+                <Dot hex="#0f0a1f" size={128} className="mb-8
+                border border-2 border-white " />
+                <h3 className="mb-3 text-2xl font-bold text-[#22d3ee]">Mov închis</h3>
+                <p className="mb-6 text-lg text-white/80">
+                Este o nuanță foarte închisă de violet, apropiată de negru. În designul unui site web, 
+                transmite eleganță, mister, rafinament și seriozitate. 
+                </p>
+              </div>
             </div>
-          </div>
 
-          <div className="bg-gradient-to-r from-yellow-500/10 to-purple-500/10 backdrop-blur-sm rounded-2xl p-8 border border-white/10">
-            <h3 className="text-2xl font-semibold text-white mb-4">🎨 Importanța Culorilor Terțiare</h3>
-            <p className="text-white/80 leading-relaxed text-lg">
-              Culorile terțiare oferă nuanțe mai subtile și complexe, permițând designerilor să creeze 
-              tranziții mai fine între culori și să obțină efecte vizuale mai sofisticate. Ele sunt 
-              esențiale pentru crearea de gradiente naturale și armonii cromatice rafinate.
-            </p>
-          </div>
-        </section>
 
-        <section id="wheel" className="mb-20">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold text-white mb-4">🎨 Cercul Cromatic</h2>
-            <p className="text-xl text-white/80 max-w-3xl mx-auto">
-              Cercul cromatic este reprezentarea vizuală a relațiilor dintre culori. 
-              Este instrumentul fundamental pentru înțelegerea armoniei cromatice.
-            </p>
-          </div>
 
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <div>
+            <Callout title="De ce sunt speciale" >
+              <P className="mb-8">
+             Fiecare culoare poate transmite o stare sau o emoție diferită și poate schimba felul în care percepem o imagine 
+             ele fiind folosite de artiști și designeri pentru a crea contraste, pentru a evidenția anumite elemente și
+              pentru a obține combinații armonioase. 
+              Prin folosirea lor corectă, putem realiza desene și compoziții abstracte expresive.
+
+              </P>
+              <P className="mb-6">
+                În funcție de modul în care sunt folosite, există mai multe modele de culori, fiecare având propriile culori de bază și propriul scop.
+                 Cele mai cunoscute sunt RYB, RGB și CMY, folosite în pictură, pe ecrane și la imprimare.
+                </P>
               
-              <div className="relative w-80 h-80 mx-auto">
+             
+            </Callout>
+          </Section>
+
+          {/* Secundare */}
+          <Section
+            id="secondary"
+            title="Culorile secundare"
+            intro={<>
+            Culorile secundare sunt obținute prin amestecarea în proporții egale a două culori primare.
+             De exemplu, roșul amestecat cu galben formează portocaliu,
+             galbenul cu albastru formează verde, iar albastrul cu roșu formează violet.
+              </>}>
+            <div className="grid divide-y divide-white/40 md:grid-cols-3 md:divide-x md:divide-y-0">
+              <div className="px-6 py-10 text-center md:px-10 md:py-4">
+                <div className="mb-8 flex items-center justify-center gap-3 text-2xl text-white">
+                  <Dot hex="#0000FF" size={32} /> + <Dot hex="#FFFF00" size={32} /> =
+                  <Dot hex="#00C800" size={48} />
+                </div>
+                <h3 className="mb-2 text-2xl font-bold text-[#22d3ee]">Verde</h3>
+                <p className="mb-3 font-semibold text-[#EE3D22]">Albastru + Galben</p>
+                <p className="mb-6 text-white/70"> culoare asociată cu: natura, echilibrul, prospețimea și liniștea, fiind
+                   observată frecvent în natură.</p>
+        
+              </div>
+              <div className="px-6 py-10 text-center md:px-10 md:py-4">
+                <div className="mb-8 flex items-center justify-center gap-3 text-2xl text-white">
+                  <Dot hex="#FF0000" size={32} /> + <Dot hex="#FFFF00" size={32} /> =
+                  <Dot hex="#FFA500" size={48} />
+                </div>
+                <h3 className="mb-2 text-2xl font-bold text-[#22d3ee]">Portocaliu</h3>
+                <p className="mb-3 font-semibold text-[#EE3D22]">Roșu + Galben</p>
+                <p className="mb-6 text-white/70">
+              este o culoare caldă, asociată cu energia, bucuria și entuziasmul, fiind observată la: apusuri, flori și fructe.
+                </p>
+              
+              </div>
+              <div className="px-6 py-10 text-center md:px-10 md:py-4">
+                <div className="mb-8 flex items-center justify-center gap-3 text-2xl text-white">
+                  <Dot hex="#FF0000" size={32} /> + <Dot hex="#0000FF" size={32} /> =
+                  <Dot hex="#8000FF" size={48} />
+                </div>
+                <h3 className="mb-2 text-2xl font-bold text-[#22d3ee]">Violet</h3>
+                <p className="mb-3 font-semibold text-[#EE3D22]">Roșu + Albastru</p>
+                <p className="mb-6 text-white/70">este o culoare asociată cu misterul, creativitatea și imaginațiate observată 
+                la flori și în diferite elemente din natură.</p>
+                
+              </div>
+            </div>
+
+            
+          </Section>
+
+          {/* Terțiare */}
+          <Section
+            id="tertiary"
+            title="Culorile terțiare"
+            intro={<>
+            Culorile terțiare se obțin prin amestecarea unei culori primare cu o culoare secundară apropiată de aceasta. 
+            Ele fac legătura între culorile primare și cele secundare și oferă mai multe variante de culori.
+             În total, există șase culori terțiare, care completează cercul cromatic și ne ajută să obținem combinații 
+              diferite.
+            </>}>
+            
+            <SubHeading>Cele 6 culori terțiare</SubHeading>
+            <div className="mx-auto grid  grid-cols-2 gap-x-8 gap-y-16 md:grid-cols-4">
+              <div className="text-center">
+                <Dot hex="#FF4500" size={72} className="mb-4" />
+                <h4 className="mb-1 font-semibold text-white">Roșu-Portocaliu</h4>
+                <p className="text-sm text-[#EE3D22]">Roșu + Portocaliu</p>
+                
+              </div>
+              <div className="text-center">
+                <Dot hex="#FFD000" size={72} className="mb-4" />
+                <h4 className="mb-1 font-semibold text-white">Galben-Portocaliu</h4>
+                <p className="text-sm text-[#EE3D22]">Galben + Portocaliu</p>
+                
+              </div>
+              <div className="text-center">
+                <Dot hex="#9AFF00" size={72} className="mb-4" />
+                <h4 className="mb-1 font-semibold text-white">Galben-Verde</h4>
+                <p className="text-sm text-[#EE3D22]">Galben + Verde</p>
+                
+              </div>
+              <div className="text-center">
+                <Dot hex="#00BFA5" size={72} className="mb-4" />
+                <h4 className="mb-1 font-semibold text-white">Albastru-Verde</h4>
+                <p className="text-sm text-[#EE3D22]">Albastru + Verde</p>
+                
+              </div>
+              <div className="text-center">
+                <Dot hex="#4000FF" size={72} className="mb-4" />
+                <h4 className="mb-1 font-semibold text-white">Albastru-Violet</h4>
+                <p className="text-sm text-[#EE3D22]">Albastru + Violet</p>
                
-                <div className="absolute inset-0 rounded-full bg-gradient-conic from-red-500 via-orange-500 via-yellow-500 via-lime-500 via-green-500 via-teal-500 via-cyan-500 via-sky-500 via-blue-500 via-indigo-500 via-purple-500 via-pink-500 to-red-500 animate-pulse"></div>
-                
-             
-                <div className="absolute top-4 left-1/2 transform -translate-x-1/2 w-6 h-6 bg-red-500 rounded-full border-2 border-white shadow-lg hover:scale-125 transition-transform cursor-pointer" title="Roșu - Primar"></div>
-                <div className="absolute bottom-20 right-8 w-6 h-6 bg-blue-500 rounded-full border-2 border-white shadow-lg hover:scale-125 transition-transform cursor-pointer" title="Albastru - Primar"></div>
-                <div className="absolute bottom-20 left-8 w-6 h-6 bg-yellow-500 rounded-full border-2 border-white shadow-lg hover:scale-125 transition-transform cursor-pointer" title="Galben - Primar"></div>
-                
-             
-                <div className="absolute top-20 right-12 w-4 h-4 bg-orange-500 rounded-full border-2 border-white shadow-lg hover:scale-125 transition-transform cursor-pointer" title="Portocaliu - Secundar"></div>
-                <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 w-4 h-4 bg-green-500 rounded-full border-2 border-white shadow-lg hover:scale-125 transition-transform cursor-pointer" title="Verde - Secundar"></div>
-                <div className="absolute top-20 left-12 w-4 h-4 bg-purple-500 rounded-full border-2 border-white shadow-lg hover:scale-125 transition-transform cursor-pointer" title="Violet - Secundar"></div>
-                
+              </div>
+              <div className="text-center">
+                <Dot hex="#C8007A" size={72} className="mb-4" />
+                <h4 className="mb-1 font-semibold text-white">Roșu-Violet</h4>
+                <p className="text-sm text-[#EE3D22]">Roșu + Violet</p>
+               
+              </div>
+            </div>
+
+            <Callout title="Importanța culorilor terțiare" >
+              <P className="mb-8">Culorile terțiare oferă nuanțe mai subtile și complexe, permițând designerilor să creeze{' '}
+                Culorile terțiare sunt importante deoarece ne oferă mai multe variante de culori și ne ajută să creăm combinații mai interesante. 
+                Cu ajutorul lor, putem obține nuanțe diferite, care fac desenele și imaginile mai frumoase și mai expresive.
+                 Aceste culori sunt folosite în pictură, desen și design pentru a adăuga mai multă diversitate și pentru a 
+                 face trecerea dintre culori să pară mai naturală.
+             </P>
+            </Callout>
+          </Section>
+
+          {/* Cercul cromatic */}
+          <Section
+            id="wheel"
+            title="Cercul cromatic"
+            intro={<>
+            Cercul cromatic este un desen în formă de cerc în care sunt așezate culorile într-o anumită ordine
+            ajutându-ne să înțelegem cum se leagă culorile între ele, cum se combină și care dintre ele se potrivesc.
+              </>}>
+            <div className="grid items-center gap-20 lg:grid-cols-2">
+              <div className="relative mx-auto h-80 w-80 sm:h-96 sm:w-96">
+                {/* Cercul: 12 sectoare de 30°, roșu sus, în sensul acelor de ceasornic */}
+                <div
+                  className="absolute inset-0 rounded-full"
+                  style={{
+                    background:
+                      'conic-gradient(from -15deg, #FF0000 0deg 30deg, #FF4500 30deg 60deg, #FFA500 60deg 90deg, #FFD000 90deg 120deg, #FFFF00 120deg 150deg, #9AFF00 150deg 180deg, #00C800 180deg 210deg, #00BFA5 210deg 240deg, #0000FF 240deg 270deg, #4000FF 270deg 300deg, #8000FF 300deg 330deg, #C8007A 330deg 360deg)',
+                  }}
+                />
+                <div className="absolute inset-[22%] flex flex-col items-center justify-center rounded-full border-4 border-white/20 bg-[#0f0a1f] text-center">
+                  <span className="text-sm font-semibold text-[#22d3ee]">Cercul</span>
+                  <span className="text-sm font-semibold text-[#22d3ee]">cromatic</span>
+                  <span className="mt-1 text-xs text-[#EE3D22]">12 culori</span>
+                </div>
+
+                {/* Punctele de pe cerc: primare = mari, secundare = medii, terțiare = mici */}
+                {/* Roșu (primar) */}
+                <span className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-lg h-8 w-8" style={{ left: '50%', top: '11%', backgroundColor: '#FF0000' }} />
+                {/* Roșu-Portocaliu (terțiar) */}
+                <span className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-lg h-4 w-4" style={{ left: '69.5%', top: '16.23%', backgroundColor: '#FF4500' }} />
+                {/* Portocaliu (secundar) */}
+                <span className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-lg h-6 w-6" style={{ left: '83.77%', top: '30.5%', backgroundColor: '#FFA500' }} />
+                {/* Galben-Portocaliu (terțiar) */}
+                <span className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-lg h-4 w-4" style={{ left: '89%', top: '50%', backgroundColor: '#FFD000' }} />
+                {/* Galben (primar) */}
+                <span className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-lg h-8 w-8" style={{ left: '83.77%', top: '69.5%', backgroundColor: '#FFFF00' }} />
+                {/* Galben-Verde (terțiar) */}
+                <span className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-lg h-4 w-4" style={{ left: '69.5%', top: '83.77%', backgroundColor: '#9AFF00' }} />
+                {/* Verde (secundar) */}
+                <span className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-lg h-6 w-6" style={{ left: '50%', top: '89%', backgroundColor: '#00C800' }} />
+                {/* Albastru-Verde (terțiar) */}
+                <span className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-lg h-4 w-4" style={{ left: '30.5%', top: '83.77%', backgroundColor: '#00BFA5' }} />
+                {/* Albastru (primar) */}
+                <span className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-lg h-8 w-8" style={{ left: '16.23%', top: '69.5%', backgroundColor: '#0000FF' }} />
+                {/* Albastru-Violet (terțiar) */}
+                <span className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-lg h-4 w-4" style={{ left: '11%', top: '50%', backgroundColor: '#4000FF' }} />
+                {/* Violet (secundar) */}
+                <span className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-lg h-6 w-6" style={{ left: '16.23%', top: '30.5%', backgroundColor: '#8000FF' }} />
+                {/* Roșu-Violet (terțiar) */}
+                <span className="absolute -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-lg h-4 w-4" style={{ left: '30.5%', top: '16.23%', backgroundColor: '#C8007A' }} />
+              </div>
+
+              <div className="space-y-12">
+                <div>
+                  <h3 className="mb-5 text-xl font-semibold text-[#22d3ee]"> 
+                  Cercul cromatic clasic este format din 12 culori, împărțite în trei categorii,
+                   dispuse circular la 30° între ele, pentru a arăta relațiile dintre culori și a ajuta la 
+                   crearea de combinații armonioase.
+                  </h3>
+                  <ul className="space-y-3 text-lg text-white/80">
               
-                <div className="absolute inset-12 rounded-full bg-gradient-to-br from-slate-900 to-purple-900 flex items-center justify-center border-4 border-white/20">
-                  <div className="text-center">
-                    <div className="text-4xl mb-2">🎨</div>
-                    <div className="text-white font-semibold text-sm">Cercul</div>
-                    <div className="text-white font-semibold text-sm">Cromatic</div>
-                    <div className="text-white/60 text-xs mt-1">12 Culori</div>
-                  </div>
+                    <li><Gold>3 primare</Gold> – roșu, galben și albastru, aflate la 120° distanță.</li>
+          <li><Gold>3 secundare</Gold> – verde, portocaliu și violet, obținute prin amestecarea culorilor primare.</li>
+          <li><Gold>6 terțiare</Gold> – obținute prin amestecarea unei culori primare cu o culoare secundară apropiată.</li>
+                  </ul>
+                </div>
+                <div>
+                  
+                  
+                </div>
+                <div>
+                
+                  <ul className="space-y-3 text-lg text-white/80">
+                    <li><Gold>Culorile calde:</Gold> roșu, portocaliu, galben sunt apropiate și apar a transmite energie.</li>
+                    <li><Gold>Culorile reci:</Gold> verde, albastru, violet sunt depărtate și apar a transmite o stare de calm.</li>
+                  </ul>
                 </div>
               </div>
             </div>
 
-            <div className="space-y-6">
-              <div className="bg-white/5 backdrop-blur-sm rounded-xl p-6 border border-white/10">
-                <h3 className="text-xl font-semibold text-white mb-3">📐 Structura Cercului</h3>
-                <ul className="space-y-2 text-white/80 text-lg">
-                  <li><strong>12 culori</strong> dispuse circular</li>
-                  <li> <strong>3 primare</strong> la 120° distanță</li>
-                  <li> <strong>3 secundare</strong> între primare</li>
-                  <li><strong>6 terțiare</strong> completează cercul</li>
-                </ul>
-              </div>
-
-              <div className="bg-white/5 backdrop-blur-sm rounded-xl p-6 border border-white/10">
-                <h3 className="text-xl font-semibold text-white mb-3">🎯 Utilitatea Practică</h3>
-                <ul className="space-y-2 text-white/80 text-lg">
-                  <li> Identifică <strong>culorile complementare</strong></li>
-                  <li> Creează <strong>scheme armonice</strong></li>
-                  <li> Înțelege <strong>relațiile cromatice</strong></li>
-                  <li> Ghidează <strong>alegerile de design</strong></li>
-                </ul>
+            <div className="mt-28">
+              <SubHeading>Relații între culori pe cerc</SubHeading>
+              <div className="grid divide-y divide-white/40 md:grid-cols-3 md:divide-x md:divide-y-0">
+                <div className="px-6 py-10 text-center md:px-10 md:py-4">
+                  <h4 className="mb-2 text-2xl font-bold text-[#22d3ee]">Complementare</h4>
+                  <p className="mb-4 font-semibold text-[#EE3D22]">Opuse pe cerc, la 180°</p>
+                  <p className="mb-4 text-lg leading-relaxed text-white/80">Creează contrastul maxim. Puse alături, se evidențiază reciproc.</p>
+                  <p className="text-sm text-white/70">Roșu – Verde, Albastru – Portocaliu, Galben – Violet</p>
+                </div>
+                <div className="px-6 py-10 text-center md:px-10 md:py-4">
+                  <h4 className="mb-2 text-2xl font-bold text-[#22d3ee]">Analogice</h4>
+                  <p className="mb-4 font-semibold text-[#EE3D22]">Vecine pe cerc, la 30°–60°</p>
+                  <p className="mb-4 text-lg leading-relaxed text-white/80">Creează armonie și continuitate, cu contrast redus.</p>
+                  <p className="text-sm text-white/70">Galben, Galben-Verde, Verde</p>
+                </div>
+                <div className="px-6 py-10 text-center md:px-10 md:py-4">
+                  <h4 className="mb-2 text-2xl font-bold text-[#22d3ee]">Triadice</h4>
+                  <p className="mb-4 font-semibold text-[#EE3D22]">Echidistante pe cerc, la 120°</p>
+                  <p className="mb-4 text-lg leading-relaxed text-white/80">Oferă contrast ridicat, dar echilibrat. Se folosește o culoare dominantă și două de accent.</p>
+                  <p className="text-sm text-white/70">Roșu, Galben, Albastru sau Portocaliu, Verde, Violet</p>
+                </div>
               </div>
             </div>
-          </div>
-        </section>
+          </Section>
 
-       
-        <section id="properties" className="mb-20">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold text-white mb-4">⚙️ Proprietățile Culorilor</h2>
-            <p className="text-xl text-white/80 max-w-3xl mx-auto">
-              Pentru a înțelege complet culorile, trebuie să cunoștem cele trei proprietăți fundamentale 
-              care definesc orice nuanță cromatică.
-            </p>
-          </div>
+          {/* Proprietăți */}
+          <Section
+            id="properties"
+            title="Proprietățile culorilor"
+            intro={<>
+            Pentru a înțelege complet culorile, trebuie să cunoaștem cele trei proprietăți fundamentale care definesc orice culoare: nuanța, 
+            luminozitatea și saturația.
+             Acestea ne ajută să observăm de ce două culori pot arăta diferit, chiar dacă sunt asemănătoare,
+             modificând aspectul unei culori, făcând-o mai: deschisă,  închisă,  intensă sau  ștearsă. 
+            </>}>
+            <div className="grid divide-y divide-white/40 md:grid-cols-3 md:divide-x md:divide-y-0">
+              <div className="px-6 py-10 text-center md:px-10 md:py-4">
+                <span className="mx-auto mb-6 block h-16 w-16 rounded-full" style={{ background: 'linear-gradient(90deg,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)' }} />
+                <h3 className="mb-4 text-2xl font-bold text-[#22d3ee]">Nuanța (Hue)</h3>
+                <p className="mb-4 text-lg leading-relaxed text-white/80">
+                Nuanța reprezintă culoarea pe care o vedem și o numim în mod obișnuit: roșu, verde sau galben. 
+                Astfel, culorile se deosebesc între ele, fiecare având propria nuanță și poate fi recunoscută ușor după aspectul ei.
+                </p>
+                <p className="mb-2 text-sm font-semibold text-[#EE3D22]">Interval: 0°–360° (Cercul cromatic de mai sus)</p>
 
-          <div className="grid md:grid-cols-3 gap-8">
-            <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10">
-              <div className="text-center mb-6">
-                <div className="w-16 h-16 bg-gradient-to-r from-red-500 to-blue-500 rounded-full mx-auto mb-4"></div>
-                <h3 className="text-2xl font-bold text-white">Nuanța (Hue)</h3>
               </div>
-              <p className="text-white/80 text-center mb-4 text-lg">
-                Culoarea pură, pozițiunea pe cercul cromatic. Este ceea ce numim de obicei "culoarea".
-              </p>
-              <div className="bg-black/30 rounded-lg p-3">
-                <p className="text-white/70 text-base text-center">
-                  Exemplu: Roșu, Albastru, Verde
+              <div className="px-6 py-10 text-center md:px-10 md:py-4">
+                <span className="mx-auto mb-6 block h-16 w-16 rounded-full" style={{ background: 'linear-gradient(90deg,#999,#EE22D3)' }} />
+                <h3 className="mb-4 text-2xl font-bold text-[#22d3ee]">Saturația</h3>
+                <p className="mb-4 text-lg leading-relaxed text-white/80">
+                Saturația arată cât de intensă și vie este, o culoare cu o saturație mare este puternică și strălucitoare, iar una cu saturație 
+                mică este mai palidă și se apropie de gri. Cu cât saturația este mai mare, cu atât culoarea pare mai vibrantă.
+                </p>
+                <p className="mb-2 text-sm font-semibold text-white/90">Interval: 0%–100%</p>
+                <p className="text-sm text-[#EE3D22]">0% = Gri, 100% = Culoare pură</p>
+              </div>
+              <div className="px-6 py-10 text-center md:px-10 md:py-4">
+                <span className="mx-auto mb-6 block h-16 w-16 rounded-full" style={{ background: 'linear-gradient(90deg,#000,#22d3ee,#fff)' }} />
+                <h3 className="mb-4 text-2xl font-bold text-[#22d3ee]">Luminozitatea</h3>
+                <p className="mb-4 text-lg leading-relaxed text-white/80">
+                Luminozitatea ne arată cât de deschisă sau cât de închisă este o culoare. Cu cât luminozitatea este mai mare, cu atât culoarea pare mai deschisă, iar
+                 cu cât luminozitatea este mai mică, cu atât culoarea pare mai întunecată.
+                </p>
+                <p className="mb-2 text-sm font-semibold text-white/90">Interval: 0%–100%</p>
+                <p className="text-sm text-[#EE3D22]">0% = Negru, 100% = Alb</p>
+              </div>
+            </div>
+
+
+                        {/* Armonia cromatică */}
+                     <div className="grid gap-x-12 gap-y-8 md:grid-cols-2 mt-[5%]">
+              <div>
+                <div className="mb-2 flex items-baseline gap-3">
+             
+                  <h3 className="text-2xl font-bold text-[#22d3ee]">Echilibrul culorilor</h3>
+                </div>
+                <p className="text-lg leading-relaxed text-white/80">
+                  Culorile trebuie folosite într-un mod echilibrat, astfel încât niciuna să nu atragă prea mult
+                  atenția. De exemplu, dacă folosim o culoare foarte puternică, o putem combina cu alte culori
+                  mai liniștite.
                 </p>
               </div>
-            </div>
 
-            <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10">
-              <div className="text-center mb-6">
-                <div className="w-16 h-16 bg-gradient-to-r from-gray-300 to-red-500 rounded-full mx-auto mb-4"></div>
-                <h3 className="text-2xl font-bold text-white">Saturația</h3>
-              </div>
-              <p className="text-white/80 text-center mb-4 text-lg">
-                Intensitatea sau puritatea culorii. Cât de vibrantă sau palidă este culoarea.
-              </p>
-              <div className="bg-black/30 rounded-lg p-3">
-                <p className="text-white/70 text-sm text-center">
-                  0% = Gri, 100% = Culoare pură
-                </p>
-              </div>
-            </div>
-
-            <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10">
-              <div className="text-center mb-6">
-                <div className="w-16 h-16 bg-gradient-to-r from-black to-white rounded-full mx-auto mb-4"></div>
-                <h3 className="text-2xl font-bold text-white">Luminozitatea</h3>
-              </div>
-              <p className="text-white/80 text-center mb-4 text-lg">
-                Cât de luminoasă sau întunecată este culoarea. Cantitatea de alb sau negru adăugată.
-              </p>
-              <div className="bg-black/30 rounded-lg p-3">
-                <p className="text-white/70 text-sm text-center">
-                  0% = Negru, 100% = Alb
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-12 bg-gradient-to-r from-indigo-500/10 to-purple-500/10 backdrop-blur-sm rounded-2xl p-8 border border-white/10">
-            <h3 className="text-2xl font-semibold text-white mb-4 text-center">🔬 Exemplu Practic</h3>
-            <p className="text-white/80 leading-relaxed text-center mb-6 text-lg">
-              O culoare roșie poate avea diferite variații: roșu aprins (saturație mare), roșu pastel (saturație mică), 
-              roșu închis (luminozitate mică) sau roșu deschis (luminozitate mare). Aceleași principii se aplică 
-              tuturor culorilor din cercul cromatic.
-            </p>
+              <div>
+                <div className="mb-2 flex items-baseline gap-3">
             
-            <div className="flex justify-center gap-4 flex-wrap">
-              <div className="text-center">
-                <div className="w-12 h-12 bg-red-600 rounded-lg mx-auto mb-2"></div>
-                <p className="text-white/70 text-sm">Roșu Standard</p>
+                  <h3 className="text-2xl font-bold text-[#22d3ee]">Contrastul culorilor</h3>
+                </div>
+                <p className="text-lg leading-relaxed text-white/80">
+                  Contrastul apare atunci când combinăm culori diferite, care se evidențiază una față de cealaltă.
+                  De exemplu, galbenul și violetul creează un contrast puternic. Contrastul ne ajută să scoatem
+                  în evidență anumite elemente dintr-o imagine.
+                </p>
               </div>
-              <div className="text-center">
-                <div className="w-12 h-12 bg-red-300 rounded-lg mx-auto mb-2"></div>
-                <p className="text-white/70 text-sm">Roșu Pastel</p>
+
+              <div>
+                <div className="mb-2 flex items-baseline gap-3">
+              
+                  <h3 className="text-2xl font-bold text-[#22d3ee]">Potrivirea culorilor</h3>
+                </div>
+                <p className="text-lg leading-relaxed text-white/80">
+                  Unele culori se potrivesc mai bine între ele decât altele. De exemplu, albastrul, verdele și
+                  violetul creează o combinație liniștită, deoarece sunt culori apropiate pe cercul cromatic.
+                </p>
               </div>
-              <div className="text-center">
-                <div className="w-12 h-12 bg-red-900 rounded-lg mx-auto mb-2"></div>
-                <p className="text-white/70 text-sm">Roșu Închis</p>
+
+              <div>
+                <div className="mb-2 flex items-baseline gap-3">
+            
+                  <h3 className="text-2xl font-bold text-[#22d3ee]">Folosirea culorilor în proporții potrivite</h3>
+                </div>
+                <p className="text-lg leading-relaxed text-white/80">
+                  Nu trebuie să folosim toate culorile în aceeași cantitate. Este bine să alegem o culoare
+                  principală, una secundară și una care să atragă atenția asupra unor detalii.
+                </p>
               </div>
-              <div className="text-center">
-                <div className="w-12 h-12 bg-red-200 rounded-lg mx-auto mb-2"></div>
-                <p className="text-white/70 text-sm">Roșu Deschis</p>
+
+              <div className="md:col-span-2">
+                <div className="mb-2 flex items-baseline gap-3">
+               
+                  <h3 className="text-2xl font-bold text-[#22d3ee]">Transmiterea emoțiilor</h3>
+                </div>
+                <p className="text-lg leading-relaxed text-white/80">
+                  Culorile pot transmite diferite stări și emoții. De exemplu, galbenul ne poate duce cu gândul
+                  la veselie, albastrul la liniște, iar roșul la energie și putere. Alegerea culorilor potrivite
+                  ne ajută să transmitem mesajul dorit.
+                </p>
               </div>
             </div>
-          </div>
-        </section>
 
-       
-        <section className="text-center">
-          <div className="bg-gradient-to-r from-red-500/10 via-orange-500/10 to-yellow-500/10 backdrop-blur-sm rounded-2xl p-8 border border-white/10">
-            <h3 className="text-3xl font-bold text-white mb-4">🎯 Recapitulare</h3>
-            <p className="text-white/80 leading-relaxed mb-8 max-w-3xl mx-auto text-lg">
-              Acum cunoști fundamentele teoriei culorilor! De la cele 3 culori primare până la proprietățile 
-              complexe ale fiecărei nuanțe, ai toate bazele necesare pentru a înțelege lumea culorilor. 
+            <Callout title="Exemplu practic" border="border-[#22d3ee]/50">
+              <P className="mb-10 text-center">O culoare roșie poate avea diferite variații: <Gold>roșu aprins</Gold> (saturație mare),{' '}
+                <Gold>roșu pastel</Gold> (saturație mică), <Gold>roșu închis</Gold> (luminozitate mică) sau{' '}
+                <Gold>roșu deschis</Gold> (luminozitate mare). Aceleași principii se aplică tuturor culorilor din cercul cromatic.</P>
+              <div className="flex flex-wrap justify-center gap-8">
+                <div className="text-center">
+                  <div className="mx-auto mb-3 h-12 w-12 rounded-lg bg-red-600" />
+                  <p className="text-sm text-white/70">Roșu Standard</p>
+                  <p className="font-mono text-xs text-[#EE3D22]">#DC2626</p>
+                </div>
+                <div className="text-center">
+                  <div className="mx-auto mb-3 h-12 w-12 rounded-lg bg-red-300" />
+                  <p className="text-sm text-white/70">Roșu Pastel</p>
+                  <p className="font-mono text-xs text-[#EE3D22]">#FCA5A5</p>
+                </div>
+                <div className="text-center">
+                  <div className="mx-auto mb-3 h-12 w-12 rounded-lg bg-red-900" />
+                  <p className="text-sm text-white/70">Roșu Închis</p>
+                  <p className="font-mono text-xs text-[#EE3D22]">#7F1D1D</p>
+                </div>
+                <div className="text-center">
+                  <div className="mx-auto mb-3 h-12 w-12 rounded-lg bg-red-200" />
+                  <p className="text-sm text-white/70">Roșu Deschis</p>
+                  <p className="font-mono text-xs text-[#EE3D22]">#FECACA</p>
+                </div>
+              </div>
+            </Callout>
+          </Section>
+
+                    {/* Recapitulare */}
+          <section className="text-left">
+            <h3 className="mb-6 text-3xl font-bold text-[#EE22D3]">Recapitulare</h3>
+            <p className="mb-12 text-lg leading-loose text-white/80">
               Următorul pas este să explorezi cum se combină aceste culori pentru a crea armonie vizuală.
             </p>
-            
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+            <div className="flex flex-col gap-6 sm:flex-row">
               <button
                 onClick={() => navigate('/teorie/contrast')}
-                className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-6 py-3 rounded-xl font-semibold hover:from-purple-600 hover:to-pink-600 transition-all duration-300"
-              >
-                 Următorul: 🔍 Contrast și Lizibilitate
+                className="rounded-xl bg-[#EE3D22] px-6 py-3 font-semibold text-white shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#22d3ee] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f0a1f]">
+                Următoarea lecție: Contrast și lizibilitate
               </button>
               <button
                 onClick={() => navigate('/quiz')}
-                className="bg-gradient-to-r from-green-500 to-teal-500 text-white px-6 py-3 rounded-xl font-semibold hover:from-green-600 hover:to-teal-600 transition-all duration-300"
-              >
-                 Testează: Quiz Fundamentale
+                className="rounded-xl border-2 border-[#22d3ee] bg-[#22d3ee]/10 px-6 py-3 font-semibold text-[#22d3ee] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#22d3ee] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f0a1f]">
+                Testează: Quiz Fundamentale
               </button>
             </div>
-          </div>
-        </section>
-      </div>
+          </section>
 
-    
-    
-    </div>
+
+
+        </main>
+      </div>
     </div>
   );
 };

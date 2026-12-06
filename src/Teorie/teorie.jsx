@@ -1,4 +1,3 @@
-import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import TFF from './teorie-fun-fact'
 import TiltedCard from './Card/tilted-card';
@@ -16,13 +15,6 @@ import Natura from '../Imagini/natura.webp'
 
 const TheoryMainPage = () => {
   const navigate = useNavigate();
-  const [scrollY, setScrollY] = useState(0);
-
-  useEffect(() => {
-    const handleScroll = () => setScrollY(window.scrollY);
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
 
   const theoryTopics = [
     {
@@ -108,19 +100,13 @@ const TheoryMainPage = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900">
-      <div className="relative overflow-hidden">
-        <div 
-          className="absolute inset-0 bg-gradient-to-r from-blue-600/30 to-purple-600/30"
-          style={{
-            transform: `translateY(${scrollY * 0.3}px)`
-          }}
-        />
-      </div>
+    // Fundal solid navbar: hero-ul se stinge în această culoare (vezi fade-ul din roata.jsx)
+    <div className="min-h-screen bg-navbar">
+      {/* Hero: roata de culori + sfere 3D (particulele sunt în interiorul Roata) */}
       <Roata />
 
       {/* Introduction Section */}
-      <div className="py-12 sm:py-16 lg:py-20 px-4 sm:px-6 lg:px-8 bg-black/20 backdrop-blur-sm">
+      <div className="py-12 sm:py-16 lg:py-20 px-4 sm:px-6 lg:px-8 bg-navbar">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-12 sm:mb-16">
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-4 sm:mb-6 px-2">

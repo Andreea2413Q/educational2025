@@ -21,9 +21,25 @@ import natura from './Intrebari/natura.json';
 
 const db = getFirestore();
 
+// Definit în afara componentei: un array nou la fiecare randare ar reface
+// contextul WebGL din Iridescence (inclusiv la fiecare secundă a timerului).
+const BG_COLOR = [0.3, 0.12, 0.5];
+
+// Fundal comun pentru toate ecranele: violet foarte închis, fix în spate
+const Background = () => (
+  <div className="fixed inset-0 z-[-1] overflow-hidden bg-[#0f0a1f]">
+    <Iridescence
+      color={BG_COLOR}
+      mouseReact={false}
+      amplitude={0.1}
+      speed={0.4}
+    />
+  </div>
+);
+
 const QuizApp = () => {
   const { currentUser } = useAuth();
-  
+
   const [availableQuizzes, setAvailableQuizzes] = useState([]);
   const [currentQuiz, setCurrentQuiz] = useState(null);
   const [currentQuestion, setCurrentQuestion] = useState(0);
@@ -60,10 +76,10 @@ const QuizApp = () => {
     'natura.json',
   ];
 
-  
+
   useEffect(() => {
     let interval = null;
-    
+
     if (timerActive && timeLeft > 0) {
       interval = setInterval(() => {
         setTimeLeft(time => {
@@ -78,11 +94,11 @@ const QuizApp = () => {
     } else if (timeLeft === 0 && timerActive) {
       setTimerActive(false);
     }
-    
+
     return () => clearInterval(interval);
   }, [timerActive, timeLeft]);
 
- 
+
   useEffect(() => {
     loadProgress();
   }, [currentUser]);
@@ -92,7 +108,7 @@ const QuizApp = () => {
     const loadAllQuizzes = async () => {
       try {
         const quizzesData = [];
-        
+
         for (const fileName of quizFiles) {
           try {
             const data = quizDataMap[fileName];
@@ -103,7 +119,7 @@ const QuizApp = () => {
             console.error(`Eroare la încărcarea ${fileName}:`, err);
           }
         }
-        
+
         setAvailableQuizzes(quizzesData);
         setLoading(false);
       } catch (err) {
@@ -116,7 +132,7 @@ const QuizApp = () => {
   }, []);
 
   const handleTimeUp = () => {
-   
+
     if (!currentQuiz || !currentQuiz.questions) {
       return;
     }
@@ -127,13 +143,13 @@ const QuizApp = () => {
         correctAnswers++;
       }
     });
-    
+
     const finalScore = correctAnswers;
     const percentage = Math.round((finalScore / currentQuiz.questions.length) * 100);
-    
+
     setScore(finalScore);
     setShowResults(true);
-    
+
     saveProgress(currentQuiz.id, {
       completed: true,
       score: finalScore,
@@ -183,7 +199,7 @@ const QuizApp = () => {
       timestamp: new Date().toISOString(),
       userId: currentUser?.uid || 'anonymous'
     };
-    
+
     try {
       if (currentUser) {
         const { doc, setDoc } = await import('firebase/firestore');
@@ -193,7 +209,7 @@ const QuizApp = () => {
           ...quizProgress,
           [quizId]: dataToSave
         };
-        
+
         setQuizProgress(updatedProgress);
         localStorage.setItem('quizProgress', JSON.stringify(updatedProgress));
       }
@@ -203,7 +219,7 @@ const QuizApp = () => {
         ...quizProgress,
         [quizId]: dataToSave
       };
-      
+
       setQuizProgress(updatedProgress);
       localStorage.setItem('quizProgress', JSON.stringify(updatedProgress));
     }
@@ -220,26 +236,26 @@ const QuizApp = () => {
   };
 
   const finishQuiz = () => {
-   
+
     if (!currentQuiz || !currentQuiz.questions) {
       return;
     }
 
     setTimerActive(false);
-    
+
     let correctAnswers = 0;
     currentQuiz.questions.forEach((question, index) => {
       if (selectedAnswers[index] === question.correctAnswer) {
         correctAnswers++;
       }
     });
-    
+
     const finalScore = correctAnswers;
     const percentage = Math.round((finalScore / currentQuiz.questions.length) * 100);
-    
+
     setScore(finalScore);
     setShowResults(true);
-    
+
     saveProgress(currentQuiz.id, {
       completed: true,
       score: finalScore,
@@ -269,22 +285,15 @@ const QuizApp = () => {
     setTimerActive(true);
   };
 
-  
+
   if (loading) {
     return (
       <div className="relative min-h-screen">
-        <div className=" top-0 left-0 w-full h-full min-h-screen overflow-hidden z-0">
-          <Iridescence
-            color={[1, 1, 1]}
-            mouseReact={false}
-            amplitude={0.1}
-            speed={0.4}
-          />
-        </div>
-        <div className="relative z-10 min-h-screen bg-gradient-to-br from-indigo-100/30 via-purple-50/30 to-pink-100/30 flex items-center justify-center">
-          <div className="text-center bg-white/90 backdrop-blur-sm rounded-2xl p-8">
-            <div className="w-16 h-16 border-4 border-purple-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-            <p className="text-gray-600 text-lg">Se încarcă quiz-urile...</p>
+        <Background />
+        <div className="relative z-10 min-h-screen flex items-center justify-center">
+          <div className="text-center bg-[#17102e] border border-white/15 rounded-2xl p-8">
+            <div className="w-16 h-16 border-4 border-[#22d3ee] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+            <p className="text-violet-200 text-lg">Se încarcă quiz-urile...</p>
           </div>
         </div>
       </div>
@@ -294,18 +303,11 @@ const QuizApp = () => {
   if (error) {
     return (
       <div className="relative min-h-screen">
-        <div className="fixed top-0 left-0 w-full h-full min-h-screen overflow-hidden z-0">
-          <Iridescence
-            color={[1, 1, 1]}
-            mouseReact={false}
-            amplitude={0.1}
-            speed={0.4}
-          />
-        </div>
-        <div className="relative z-10 min-h-screen bg-gradient-to-br from-indigo-100/30 via-purple-50/30 to-pink-100/30 flex items-center justify-center">
-          <div className="text-center bg-white/90 backdrop-blur-sm rounded-2xl p-8">
+        <Background />
+        <div className="relative z-10 min-h-screen flex items-center justify-center">
+          <div className="text-center bg-[#17102e] border border-white/15 rounded-2xl p-8">
             <div className="text-6xl mb-4">❌</div>
-            <p className="text-red-600 text-xl">{error}</p>
+            <p className="text-[#FF7A5C] text-xl">{error}</p>
           </div>
         </div>
       </div>
@@ -316,14 +318,7 @@ const QuizApp = () => {
   if (showResults && currentQuiz) {
     return (
       <div className="relative min-h-screen">
-        <div className="fixed top-0 left-0 w-full h-full min-h-screen overflow-hidden z-0">
-          <Iridescence
-            color={[1, 1, 1]}
-            mouseReact={false}
-            amplitude={0.1}
-            speed={0.4}
-          />
-        </div>
+        <Background />
         <div className="relative z-10">
           <QuizResults
             currentQuiz={currentQuiz}
@@ -339,19 +334,12 @@ const QuizApp = () => {
     );
   }
 
-  
+
   if (currentQuiz) {
     return (
       <div className="relative min-h-screen">
-        <div className="fixed top-0 left-0 w-full h-full min-h-screen overflow-hidden z-0">
-          <Iridescence
-            color={[1, 1, 1]}
-            mouseReact={false}
-            amplitude={0.1}
-            speed={0.4}
-          />
-        </div>
-        <div className="relative z-10 min-h-screen bg-gradient-to-br from-purple-800/20 via-purple-400/20 to-pink-400/20 p-4">
+        <Background />
+        <div className="relative z-10 min-h-screen p-4">
           <div className="max-w-2xl mx-auto">
             <QuizHeader
               currentQuiz={currentQuiz}
@@ -359,7 +347,7 @@ const QuizApp = () => {
               timeLeft={timeLeft}
               onClose={resetToHome}
             />
-            
+
             <QuizQuestion
               quiz={currentQuiz}
               currentQuestion={currentQuestion}
@@ -383,65 +371,68 @@ const QuizApp = () => {
 
   return (
     <div className="relative min-h-screen">
-      <div className="fixed top-0 left-0 w-full h-full min-h-screen overflow-hidden z-[-1]">
-        <Iridescence
-          color={[1, 1, 1]}
-          mouseReact={false}
-          amplitude={0.1}
-          speed={0.4}
-        />
-      </div>
+      <Background />
 
       <div className="relative z-10 max-w-6xl mx-auto p-4">
-        <div className='w-full flex flex-col lg:flex-row'>
-          <h1 className="text-2xl font-bold text-b1 text-center mb-4 w-full lg:w-3/5">
-            Alege un quiz și testează-ți cunoștințele! 
-          </h1> 
-          
-          <div className="text-center mx-auto w-full lg:w-2/6 block">
-            <div className="flex justify-center lg:justify-between items-center mb-6">
-              {currentUser ? (
-                <div className="flex items-center space-x-3 bg-white rounded-lg px-4 py-2 shadow-sm">
-                  {currentUser.photoURL && (
-                    <img 
-                      src={currentUser.photoURL} 
-                      alt="Profile" 
-                      className="w-8 h-8 rounded-full"
-                    />
-                  )}
-                  <div className="text-left">
-                    <div className="text-sm font-medium text-gray-800">
-                      {currentUser.displayName || 'Utilizator Google'}
-                    </div>
-                   
-                  </div>
-                </div>
+        {/* Antet: titlu, utilizator și sfat */}
+        <div className="text-center pt-6">
+          <h1
+            className="text-2xl md:text-3xl font-bold text-albastru-deschis leading-tight max-w-3xl mx-auto"
+            style={{ textShadow: '3px 3px 2px black' }}
+          >
+            Alege un quiz și testează-ți cunoștințele!
+          </h1>
+         
+          <div className="mx-auto mt-5 h-[2px] w-full rounded-full bg-white" />
+        </div>
+
+        <div className="mt-8 flex flex-col md:flex-row items-stretch justify-center gap-4 max-w-3xl mx-auto">
+          {/* Utilizator */}
+          {currentUser ? (
+            <div className="flex items-center gap-3 bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-5 py-4 md:w-2/5">
+              {currentUser.photoURL ? (
+                <img
+                  src={currentUser.photoURL}
+                  alt="Profile"
+                  className="w-11 h-11 rounded-full border-2 border-[#22d3ee]"
+                />
               ) : (
-                <div className="flex items-center space-x-3 bg-yellow-50 rounded-lg px-4 py-2 shadow-sm border border-yellow-200">
-                  <User size={20} className="text-yellow-600" />
-                  <div className="text-left">
-                    <div className="text-sm font-medium text-yellow-800">
-                      Utilizator Anonim
-                    </div>
-                    <div className="text-xs text-yellow-600">
-                      💾 Salvare locală
-                    </div>
-                  </div>
+                <div className="w-11 h-11 rounded-full bg-[#22d3ee]/15 border-2 border-[#22d3ee] flex items-center justify-center">
+                  <User size={22} className="text-[#22d3ee]" />
                 </div>
               )}
+              <div className="text-left">
+                <div className="text-base font-semibold text-white">
+                  {currentUser.displayName || 'Utilizator Google'}
+                </div>
+                <div className="text-sm text-violet-200">☁️ Progres sincronizat</div>
+              </div>
             </div>
-          </div>
-          
+          ) : (
+            <div className="flex items-center gap-3 bg-[#17102e]/90 backdrop-blur-sm border border-[#22d3ee]/50 rounded-2xl px-5 py-4 md:w-2/5">
+              <div className="w-11 h-11 shrink-0 rounded-full bg-[#22d3ee]/15 border-2 border-[#22d3ee] flex items-center justify-center">
+                <User size={22} className="text-[#22d3ee]" />
+              </div>
+              <div className="text-left">
+                <div className="text-base font-semibold text-white">Utilizator Anonim</div>
+                <div className="text-sm text-violet-200">💾 Salvare este locală</div>
+              </div>
+            </div>
+          )}
+
+          {/* Sfat (doar pentru utilizatorii neautentificați) */}
           {!currentUser && (
-            <div className="mt-4 p-4 bg-blue-50 rounded-lg border border-black max-w-md mx-auto">
-              <p className="text-sm text-blue-700">
-                💡 <strong>Sfat:</strong> Autentifică-te cu Google pentru a sincroniza progresul pe toate dispozitivele!
+            <div className="flex items-center gap-3 bg-[#EEA322]/10 backdrop-blur-sm border border-[#EEA322]/60 rounded-2xl px-5 py-4 md:w-3/5">
+              <span className="text-2xl shrink-0">💡</span>
+              <p className="text-sm md:text-base  text-white text-left leading-snug">
+              <strong className="text-albastru-deschis">Sfat:</strong>{'     '}
+                 autentifică-te cu Google pentru a sincroniza progresul pe toate dispozitivele!
               </p>
             </div>
           )}
         </div>
 
-       
+
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
           {availableQuizzes.map((quiz) => (
             <QuizCard
@@ -456,18 +447,22 @@ const QuizApp = () => {
         {availableQuizzes.length === 0 && (
           <div className="text-center py-12">
             <div className="text-6xl mb-4">📝</div>
-            <h3 className="text-2xl font-semibold text-gray-600 mb-2">Nu s-au găsit quiz-uri</h3>
-            <p className="text-gray-500">Verifică că fișierele JSON sunt în directorul corect.</p>
+            <h3 className="text-2xl font-semibold text-white mb-2">Nu s-au găsit quiz-uri</h3>
+            <p className="text-violet-200">Verifică că fișierele JSON sunt în directorul corect.</p>
           </div>
         )}
 
-      
-       <div className="text-center mt-12 py-4 border-2 rounded-lg border-black text-black bg-slate-400 w-3/5 mx-auto flex justify-center items-center min-h-[40px]">           
-  <p>💾 Progresul tău este salvat {currentUser ? 'în contul Google' : 'local, în browser'} 💾            
-    {!currentUser && ' Autentifică-te pentru sincronizare!'}
-  </p>         
 
-</div>
+        <div className="text-center mt-12 py-4 border border-white/15
+        rounded-lg text-violet-100 bg-white/5 w-full md:w-3/5 mx-auto 
+        flex justify-center items-center min-h-[40px]">
+          <p>
+            💾 Progresul tău este salvat {currentUser ? 'în contul Google' : 'doar pe acest dispozitiv'}
+            <p> 
+            {!currentUser && ' Conectează-te cu Google pentru sincronizare!'}
+            </  p>
+          </p>
+        </div>
       </div>
     </div>
   );

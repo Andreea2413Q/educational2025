@@ -207,7 +207,7 @@ const Cont = () => {
             )}
           </div>
         </div>
-      </div>
+      </div> 
     </div>
   );
 };
