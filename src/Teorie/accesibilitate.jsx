@@ -1,895 +1,475 @@
-import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router';
 
-export default function AccessibilityPresentation() {
-  const [showHelp, setShowHelp] = useState(false);
-  const [colorBlindnessFilter, setColorBlindnessFilter] = useState('normal');
+// Roluri: titluri = magenta (#EE22D3) | subtitluri = cyan (#22d3ee) | evidențieri = alb / auriu (#EE3D22) | fundal = #0f0a1f
+// Responsive: telefon (implicit) < tabletă (md:) < desktop (lg:)
 
+// ---------- Date ----------
+const colorBlindnessTypes = [
+  {
+    type: 'Roșul se vede șters',
+    description: 'Roșul arată mai închis și mai șters decât pentru ceilalți oameni.',
+    frequency: 'Aproximativ 1 din 100 de băieți',
+    impact: 'Roșul poate părea galben-maroniu sau gri.',
+    colors: ['#ff0000', '#00ff00', '#0000ff', '#ffff00'],
+    simulation: 'Roșu → galben închis',
+  },
+  {
+    type: 'Verdele se vede șters',
+    description: 'Verdele seamănă cu galbenul sau cu maroul.',
+    frequency: 'Aproximativ 1 din 100 de băieți',
+    impact: 'Verdele poate părea galben sau maro.',
+    colors: ['#ff0000', '#00ff00', '#0000ff', '#ffff00'],
+    simulation: 'Verde → galben sau maro',
+  },
+  {
+    type: 'Albastrul se încurcă cu verdele',
+    description: 'Albastrul poate părea verde, iar galbenul poate părea roz sau gri.',
+    frequency: 'Foarte rar, aproximativ 1 din 10.000 de oameni',
+    impact: 'Albastrul poate părea verde sau gri.',
+    colors: ['#ff0000', '#00ff00', '#0000ff', '#ffff00'],
+    simulation: 'Albastru → verde sau gri',
+  },
+  {
+    type: 'Vedere slabă',
+    description: 'Totul se vede mai neclar, chiar și atunci când omul poartă ochelari.',
+    frequency: 'Apare mai ales la persoanele în vârstă',
+    impact: 'Are nevoie de litere mari și de un contrast puternic.',
+    colors: ['#000000', '#ffffff', '#ff0000', '#0066cc'],
+    simulation: 'Totul se vede mai încețoșat',
+  },
+];
+
+const legalStandards = [
+  {
+    standard: 'WCAG 2.1 AA',
+    region: 'Reguli internaționale',
+    requirements: [
+      'Contrast de cel puțin 4.5:1 pentru textul obișnuit',
+      'Contrast de cel puțin 3:1 pentru textul mare',
+      'Informațiile nu se arată doar prin culoare',
+    ],
+    compliance: 'Legile din multe țări se bazează pe aceste reguli',
+  },
+  {
+    standard: 'ADA',
+    region: 'Statele Unite ale Americii',
+    requirements: [
+      'Toți oamenii trebuie să poată folosi serviciile publice',
+      'O firmă poate fi dată în judecată dacă site-ul ei nu poate fi folosit de toți',
+      'Astfel de procese sunt destul de frecvente',
+    ],
+    compliance: 'Este o lege care se aplică în SUA',
+  },
+  {
+    standard: 'EN 301 549',
+    region: 'Uniunea Europeană',
+    requirements: [
+      'Un set de reguli europene despre accesibilitate',
+      'Se bazează pe nivelul AA din WCAG',
+      'Site-urile instituțiilor publice trebuie să le respecte',
+    ],
+    compliance: 'Obligatoriu pentru site-urile instituțiilor publice',
+  },
+  {
+    standard: 'România',
+    region: 'România',
+    requirements: [
+      'România face parte din Uniunea Europeană',
+      'Regulile europene sunt preluate în legile țării',
+      'Site-urile și aplicațiile instituțiilor publice trebuie să fie accesibile',
+    ],
+    compliance: 'Se aplică regulile europene',
+  },
+];
+
+const businessBenefits = [
+  {
+    benefit: 'Mai mulți clienți',
+    stats: '1 din 6 oameni',
+    description:
+      'Aproximativ 1 din 6 oameni din lume are o formă de dizabilitate. Un site pe care îl poate folosi oricine are mai mulți vizitatori și mai mulți clienți.',
+    actionable: 'Gândește-te la toți oamenii care ar putea folosi site-ul tău.',
+  },
+  {
+    benefit: 'Mai ușor de găsit',
+    stats: 'Site bine organizat',
+    description:
+      'Un site cu titluri clare și cu imagini explicate în cuvinte este mai ușor de înțeles, și pentru oameni, și pentru Google.',
+    actionable: 'Pune titluri clare și spune în cuvinte ce se vede în imagini.',
+  },
+  {
+    benefit: 'Mai puține probleme cu legea',
+    stats: 'Mai puține riscuri',
+    description:
+      'Dacă respecți regulile de la început, nu trebuie să refaci tot site-ul în grabă mai târziu, când apare o problemă.',
+    actionable: 'Gândește-te la accesibilitate de la începutul proiectului.',
+  },
+  {
+    benefit: 'O imagine bună',
+    stats: 'Oamenii te plac',
+    description: 'Firmele care se gândesc la toți oamenii sunt văzute ca fiind corecte și grijulii.',
+    actionable: 'Arată că îți pasă de toți vizitatorii.',
+  },
+];
+
+const goodExamples = [
+  {
+    title: 'Semafor accesibil',
+    description: 'Culoarea și forma lucrează împreună, ca să fie totul clar.',
+    colors: ['#2ECC40', '#FF851B', '#FF4136'],
+    shapes: ['●', '▲', '■'],
+    accessibility: 'Fiecare stare are o formă diferită, nu doar o culoare diferită.',
+    improvement: 'Poziția luminilor rămâne mereu aceeași, iar culorile sunt bine deosebite.',
+  },
+  {
+    title: 'Grafic cu mai multe linii',
+    description: 'Liniile au stiluri diferite, ca să le deosebești ușor.',
+    colors: ['#0074D9', '#FF851B', '#2ECC40'],
+    patterns: ['───', '- - -', '· · ·'],
+    accessibility: 'O linie este continuă, alta are liniuțe, alta are puncte.',
+    improvement: 'Fiecare linie poate avea și un semn diferit pe ea.',
+  },
+  {
+    title: 'Mesaje de eroare și de succes',
+    description: 'Un semn, o culoare și un text, toate odată.',
+    colors: ['#28a745', '#dc3545', '#ffc107'],
+    icons: ['✓', '✗', '⚠'],
+    accessibility: 'Mesajul se înțelege în trei feluri: după culoare, după semn și după text.',
+    improvement: 'Mesajele spun clar ce s-a întâmplat și ce trebuie făcut mai departe.',
+  },
+  {
+    title: 'Hartă cu regiuni',
+    description: 'Modele și texturi, nu doar culori.',
+    colors: ['#E8F4FD', '#B6E0FE', '#7CC7FC', '#42AEFA'],
+    patterns: ['░░', '▓▓', '██', '▐▐'],
+    accessibility: 'Fiecare nivel are un model diferit: mai rar sau mai des.',
+    improvement: 'Legenda arată și culoarea, și modelul.',
+  },
+];
+
+const badExamples = [
+  {
+    title: 'Doar roșu și verde',
+    problem: 'Cele două culori pe care le încurcă cel mai des oamenii care văd culorile altfel.',
+    colors: ['#ff0000', '#00ff00'],
+    issue: 'Sunt greu de deosebit pentru aproximativ 8 din 100 de băieți și bărbați.',
+    solution: 'Folosește albastru și portocaliu sau adaugă semne, de exemplu ✓ și ✗.',
+  },
+  {
+    title: 'Contrast prea mic',
+    problem: 'Text gri deschis pe fundal alb.',
+    colors: ['#999999', '#ffffff'],
+    issue: 'Contrastul este 2.8:1, mai mic decât minimul de 4.5:1.',
+    solution: 'Alege un gri mai închis, care să se vadă bine pe alb.',
+  },
+  {
+    title: 'Informația doar prin culoare',
+    problem: 'Un grafic în care liniile se deosebesc doar prin nuanța de roșu.',
+    colors: ['#ff0000', '#ff4444', '#ff8888'],
+    issue: 'Unii oameni nu pot deosebi liniile între ele.',
+    solution: 'Adaugă etichete, forme sau modele.',
+  },
+  {
+    title: 'Culori pastelate prea apropiate',
+    problem: 'Culori deschise, care seamănă foarte mult între ele.',
+    colors: ['#ffcccc', '#ccffcc', '#ccccff'],
+    issue: 'Diferențele sunt foarte mici și greu de observat.',
+    solution: 'Folosește culori mai diferite sau desenează un contur în jurul lor.',
+  },
+];
+
+// ---------- Componente (aceleași ca la pagina cu contrast) ----------
+const focus =
+  'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#22d3ee] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f0a1f]';
+
+// Buton: outline (implicit), selected (ales într-un selector) sau solid (acțiune principală)
+const Btn = ({ onClick, variant = 'outline', children }) => {
+  const styles = {
+    outline: 'rounded-lg border border-[#22d3ee]/60 px-3 py-1.5 text-[#22d3ee] md:px-4 md:py-2',
+    selected: 'rounded-lg border border-[#22d3ee] bg-[#22d3ee] px-3 py-1.5 text-[#0f0a1f] md:px-4 md:py-2',
+    solid: 'rounded-xl bg-[#EE3D22] px-4 py-2 text-white shadow-lg md:px-6 md:py-3',
+  };
+  return (
+    <button onClick={onClick} className={`text-sm font-semibold md:text-base ${styles[variant]} ${focus}`}>
+      {children}
+    </button>
+  );
+};
+
+const Card = ({ children, className = '' }) => (
+  <div className={`rounded-2xl border ${className}`}>{children}</div>
+);
+
+const Dot = ({ hex, size = 32, className = '' }) => (
+  <span
+    className={`inline-block shrink-0 rounded-full ${className}`}
+    style={{ backgroundColor: hex, width: size, height: size }}
+  />
+);
+
+// punct de listă, cu strălucire în culoarea lui
+const Bullet = ({ color }) => (
+  <span
+    className="mt-1.5 h-2 w-2 shrink-0 rounded-full lg:mt-2.5"
+    style={{ backgroundColor: color, boxShadow: `0 0 8px ${color}` }}
+  />
+);
+
+const Gold = ({ children }) => <strong className="font-semibold text-white">{children}</strong>;
+
+// titlu de secțiune = magenta
+const Section = ({ id, title, intro, children }) => (
+  <section id={id} className="mb-16 md:mb-24 lg:mb-32">
+    <div className="mx-auto mb-4 md:mb-5 lg:mb-6">
+      <h2 className="mb-4 text-base font-bold text-[#EE22D3] md:text-xl lg:mb-6 lg:text-2xl">{title}</h2>
+      <p className="text-sm leading-relaxed text-white md:text-base lg:text-xl">{intro}</p>
+    </div>
+    {children}
+  </section>
+);
+// casetă cu margine subțire
+const Callout = ({ title, children }) => (
+  <Card className="mx-auto mt-12 rounded-none border-white/40 p-6 md:mt-16 md:p-10 lg:mt-20 lg:p-12">
+    <h3 className="mb-4 text-lg font-semibold text-[#22d3ee] md:text-xl lg:mb-6 lg:text-2xl">{title}</h3>
+    {children}
+  </Card>
+);
+
+// subtitlu = cyan
+const SubHeading = ({ children, color = '#22d3ee' }) => (
+  <h3
+    className="mb-6 text-left text-lg font-semibold md:mb-8 md:text-xl lg:mb-12 lg:text-2xl"
+    style={{ color }}>
+    {children}
+  </h3>
+);
+
+// text de paragraf
+const Txt = ({ children, className = '' }) => (
+  <p className={`text-sm leading-relaxed text-white/90 md:text-base lg:text-lg ${className}`}>{children}</p>
+);
+
+// ---------- Pagina ----------
+export default function AccessibilityPresentation() {
   const navigate = useNavigate();
 
-  const colorBlindnessTypes = [
-    {
-      type: 'Protanopia',
-      description: 'Lipsa receptorilor pentru roșu',
-      prevalence: '1% bărbați',
-      characteristics: 'Dificultate în perceperea roșului',
-      impact: 'Roșu apare ca galben-maro sau gri',
-      colors: ['#ff0000', '#00ff00', '#0000ff', '#ffff00'],
-      simulation: 'Roșu → Galben închis'
-    },
-    {
-      type: 'Deuteranopia',
-      description: 'Lipsa receptorilor pentru verde',
-      prevalence: '1% bărbați',
-      characteristics: 'Dificultate în perceperea verzii',
-      impact: 'Verde apare ca galben sau maro',
-      colors: ['#ff0000', '#00ff00', '#0000ff', '#ffff00'],
-      simulation: 'Verde → Galben/Maro'
-    },
-    {
-      type: 'Tritanopia',
-      description: 'Lipsa receptorilor pentru albastru',
-      prevalence: '0.01% populație',
-      characteristics: 'Dificultate în perceperea albastrului',
-      impact: 'Albastru apare ca verde sau gri',
-      colors: ['#ff0000', '#00ff00', '#0000ff', '#ffff00'],
-      simulation: 'Albastru → Verde/Gri'
-    },
-    {
-      type: 'Low Vision',
-      description: 'Vedere slabă generalizată',
-      prevalence: '3.4% populație',
-      characteristics: 'Acuitate vizuală redusă',
-      impact: 'Necesită contrast și fonturi mari',
-      colors: ['#000000', '#ffffff', '#ff0000', '#0066cc'],
-      simulation: 'Tot mai neclar'
-    }
-  ];
-
-  const legalStandards = [
-    {
-      standard: 'WCAG 2.1 AA',
-      region: 'Standard Internațional',
-      requirements: [
-        'Contrast 4.5:1 pentru text normal',
-        'Contrast 3:1 pentru text mare',
-        'Nu doar culoare pentru informații'
-      ],
-      compliance: 'Obligatoriu în UE, SUA, Canada'
-    },
-    {
-      standard: 'ADA (SUA)',
-      region: 'Statele Unite',
-      requirements: [
-        'Acces egal la servicii publice',
-        'Penalități până la $75,000',
-        'Procese judiciare frecvente'
-      ],
-      compliance: 'Obligatoriu pentru toate site-urile publice'
-    },
-    {
-      standard: 'EN 301 549',
-      region: 'Uniunea Europeană',
-      requirements: [
-        'Directive europene de accesibilitate',
-        'Implementare până în 2025',
-        'Monitorizare și raportare'
-      ],
-      compliance: 'Obligatoriu pentru instituții publice'
-    },
-    {
-      standard: 'LGPD + Accesibilitate',
-      region: 'România',
-      requirements: [
-        'Ordonanța 25/2014',
-        'Site-uri publice accesibile',
-        'Aplicații mobile incluse'
-      ],
-      compliance: 'În vigoare din 2020'
-    }
-  ];
-
-  const designPatterns = [
-    {
-      pattern: 'Focus Management',
-      description: 'Gestionarea focusului pentru navigare cu tastatura',
-      techniques: [
-        'Focus indicators vizibili',
-        'Skip links pentru navigare rapidă',
-        'Focus trapping în modale',
-        'Logical tab order'
-      ],
-      code: `/* CSS pentru focus accesibil */
-:focus {
-  outline: 3px solid #005fcc;
-  outline-offset: 2px;
-}
-
-.skip-link {
-  position: absolute;
-  left: -9999px;
-}
-
-.skip-link:focus {
-  left: 6px;
-  top: 6px;
-}`
-    },
-    {
-      pattern: 'Form Accessibility',
-      description: 'Formulare accesibile cu validări clare',
-      techniques: [
-        'Labels asociate cu inputs',
-        'Error messages descriptive',
-        'Success states vizibile',
-        'Required field indicators'
-      ],
-      code: `/* Stiluri pentru formulare accesibile */
-.form-error {
-  color: #d63384;
-  background: #f8d7da;
-  border-left: 4px solid #d63384;
-  padding: 8px 12px;
-}
-
-.form-success {
-  color: #0f5132;
-  background: #d1e7dd;
-  border-left: 4px solid #198754;
-}`
-    },
-    {
-      pattern: 'Button States',
-      description: 'Stări clare pentru toate elementele interactive',
-      techniques: [
-        'Hover states distinctive',
-        'Active/pressed indicators',
-        'Disabled states recognizable',
-        'Loading states accesibile'
-      ],
-      code: `.btn {
-  /* Base state */
-  background: #0066cc;
-  border: 2px solid transparent;
-}
-
-.btn:hover {
-  background: #0052a3;
-  transform: translateY(-1px);
-}
-
-.btn:disabled {
-  background: #6c757d;
-  cursor: not-allowed;
-  opacity: 0.6;
-}`
-    },
-    {
-      pattern: 'Dark Mode Accessibility',
-      description: 'Menținerea accesibilității în tema întunecată',
-      techniques: [
-        'Contrast păstrat în dark mode',
-        'Color adjustments pentru visibility',
-        'User preference detection',
-        'Smooth transitions'
-      ],
-      code: `@media (prefers-color-scheme: dark) {
-  :root {
-    --text-color: #ffffff;
-    --bg-color: #121212;
-    --accent-color: #4dabf7;
-  }
-  
-  .card {
-    background: var(--bg-color);
-    color: var(--text-color);
-    border: 1px solid #333;
-  }
-}`
-    }
-  ];
-
-  const realWorldCases = [
-    {
-      company: 'Target Corporation',
-      problem: 'Proces juridic de $6 milioane pentru site inaccesibil',
-      solution: 'Redesign complet cu focus pe accesibilitate',
-      impact: '40% creștere în conversii, reducerea proceselor',
-      learnings: [
-        'Investiția inițială în accesibilitate e mai ieftină',
-        'Testarea cu utilizatori reali e esențială',
-        'Training-ul echipei e crucial'
-      ]
-    },
-    {
-      company: 'BBC iPlayer',
-      problem: 'Subtitrări și controale inaccesibile',
-      solution: 'Interfață redesigned cu focus pe accesibilitate',
-      impact: '25% creștere în utilizatori cu dizabilități',
-      learnings: [
-        'Accesibilitatea îmbunătățește experiența pentru toți',
-        'Feedback-ul utilizatorilor e foarte valoros',
-        'Implementarea poate fi graduală'
-      ]
-    },
-    {
-      company: 'Shopify',
-      problem: 'Merchants cu dizabilități nu puteau folosi platforma',
-      solution: 'Accessibility-first design system',
-      impact: 'Creștere de 15% în merchant retention',
-      learnings: [
-        'Design systems facilitează consistența',
-        'Automated testing reduce costurile',
-        'Accesibilitatea e un competitive advantage'
-      ]
-    }
-  ];
-
-  const businessBenefits = [
-    {
-      benefit: 'Acces la Piață Extins',
-      stats: '15% din populație - 1.3 miliarde persoane',
-      description: 'Persoanele cu dizabilități au o putere de cumpărare anuală de $8 trilioane',
-      actionable: 'Creează produse pentru această piață neexploatată'
-    },
-    {
-      benefit: 'SEO Îmbunătățit',
-      stats: '30% creștere în traffic organic',
-      description: 'Site-urile accesibile au structură mai bună și UX superior',
-      actionable: 'Google prioritizează site-urile cu experiență bună'
-    },
-    {
-      benefit: 'Risc Legal Redus',
-      stats: '$75,000 cost mediu proces ADA',
-      description: 'Procese juridice în creștere cu 20% anual în SUA',
-      actionable: 'Investiția în accesibilitate e insurance împotriva proceselor'
-    },
-    {
-      benefit: 'Brand Reputation',
-      stats: '73% consumatori preferă branduri incluzive',
-      description: 'Accesibilitatea demonstrează responsabilitate socială',
-      actionable: 'Folosește accesibilitatea ca differentiator competitiv'
-    }
-  ];
-
-  const goodExamples = [
-    {
-      title: 'Sistem Semafoare Accesibil',
-      description: 'Combinație culoare și formă pentru maxima claritate',
-      colors: ['#2ECC40', '#FF851B', '#FF4136'],
-      shapes: ['●', '▲', '■'],
-      accessibility: 'Forme distincte pentru fiecare stare',
-      improvement: 'Pozițiile standard plus culori distincte'
-    },
-    {
-      title: 'Grafic cu Linii Multiple',
-      description: 'Stiluri diferite de linii pentru diferențiere',
-      colors: ['#0074D9', '#FF851B', '#2ECC40'],
-      patterns: ['───', '- - -', '· · ·'],
-      accessibility: 'Stiluri punctare distincte',
-      improvement: 'Markers diferite la puncte'
-    },
-    {
-      title: 'Interfață Erori și Succese',
-      description: 'Icoane clare plus culori plus text descriptiv',
-      colors: ['#28a745', '#dc3545', '#ffc107'],
-      icons: ['✓', '✗', '⚠'],
-      accessibility: 'Triple redundancy: culoare, icon, text',
-      improvement: 'Mesaje clare și acționabile'
-    },
-    {
-      title: 'Hartă cu Regiuni',
-      description: 'Modele și texturi în loc de doar culori',
-      colors: ['#E8F4FD', '#B6E0FE', '#7CC7FC', '#42AEFA'],
-      patterns: ['░░', '▓▓', '██', '▐▐'],
-      accessibility: 'Densități de pattern pentru nivele',
-      improvement: 'Legende cu multiple coduri vizuale'
-    }
-  ];
-
-  const badExamples = [
-    {
-      title: 'Doar Roșu-Verde',
-      problem: 'Cele mai confuzate culori pentru daltoniști',
-      colors: ['#ff0000', '#00ff00'],
-      issue: 'Indistinguibile pentru 8% din bărbați',
-      solution: 'Folosește albastru-portocaliu sau adaugă simboluri'
-    },
-    {
-      title: 'Contrast Insuficient',
-      problem: 'Text gri pe fundal alb',
-      colors: ['#999999', '#ffffff'],
-      issue: 'Contrast 2.8:1 - sub minimul 4.5:1',
-      solution: 'Folosește #767676 pentru contrast 4.5:1'
-    },
-    {
-      title: 'Informație Doar prin Culoare',
-      problem: 'Grafic care diferențiază doar prin culoare',
-      colors: ['#ff0000', '#ff4444', '#ff8888'],
-      issue: 'Imposibil de diferențiat pentru unii utilizatori',
-      solution: 'Adaugă etichete, forme sau modele'
-    },
-    {
-      title: 'Palette Pastel Similare',
-      problem: 'Culori pastel fără contrast suficient',
-      colors: ['#ffcccc', '#ccffcc', '#ccccff'],
-      issue: 'Diferențe subtile greu de perceput',
-      solution: 'Mărește contrastul sau adaugă borduri'
-    }
-  ];
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900">
-   
-      <div className="w-full px-4">
-        <div className="pt-20 pb-16 px-8">
-          <div className="w-full text-center">
-            <div className="flex items-center justify-center gap-4 mb-8">
-              <button
-                onClick={() => navigate('/teorie')}
-                className="bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-lg transition-colors flex items-center gap-2"
-              >
-                Înapoi la Teorie
-              </button>
-             
-            </div>
-            
-            <h1 className="text-5xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-yellow-400 to-white bg-clip-text text-transparent">
-               Accesibilitate Cromatică 
-            </h1>
-            <p className="text-2xl text-white leading-relaxed w-full mx-auto">
-              Designul incluziv: cum să creezi palete accesibile pentru persoanele cu 
-              deficiențe de vedere și să construiești experiențe pentru toți utilizatorii.
-            </p>
+    <div className="relative mx-auto min-h-screen w-[95%] overflow-hidden bg-[#0f0a1f]">
+      <div className="relative z-10 px-2 md:px-4">
+        {/* Antet */}
+        <header className="mx-auto w-full px-2 pb-12 pt-12 text-center md:px-4 md:pb-16 md:pt-16 lg:pb-24 lg:pt-24">
+          <div className="mb-8 text-left md:mb-12">
+            <Btn onClick={() => navigate('/teorie')}>Înapoi la Teorie</Btn>
           </div>
-        </div>
+          <h1 className="mb-6 text-2xl font-bold text-[#EE22D3] md:mb-8 md:text-3xl lg:text-4xl">Accesibilitate Cromatică</h1>
+          <p className="ml-0 text-left text-sm leading-relaxed text-albastru-deschis md:ml-[5%] md:text-base lg:ml-[10%] lg:text-xl">
+            Cum alegem culorile astfel încât toți oamenii să poată citi și folosi un site, inclusiv cei care
+            văd mai greu sau văd culorile altfel.
+          </p>
+        </header>
 
-        <div className="w-full mx-auto px-8 pb-20">
-       
-          <section className="mb-20">
-            <h2 className='text-3xl font-bold text-white mb-6'>De ce este importantă accesibilitatea?</h2>
-            <p className='text-white my-4 text-lg leading-relaxed'>
-              Accesibilitatea cromatică nu este doar o "caracteristică bonus" - este o necesitate pentru milioane de oameni. La nivel global, 300 de milioane de persoane au deficiențe de vedere, iar 8% din bărbați au daltonism. Aceasta înseamnă că unul din 12 bărbați nu poate percepe culorile la fel ca tine.
-            </p>
-            <p className='text-white mb-4 text-lg leading-relaxed'>
-              Când creăm un design, noi creăm pentru toți acești oameni, nu doar pentru cei cu vedere perfectă. Gândește-te așa: dacă ai avea un magazin fizic, ai construi scări fără rampe pentru persoanele cu dizabilități? La fel este și cu designul digital - trebuie să fie accesibil tuturor. Un design accesibil nu este mai urât sau mai limitat; de obicei este mai clar, mai ușor de folosit și mai profesional.
-            </p>
-            <p className='text-white mb-6 text-lg leading-relaxed'>
-              În realitate, când designezi pentru accesibilitate, îmbunătățești experiența pentru toată lumea. Textul cu contrast bun este mai ușor de citit pentru toți, nu doar pentru cei cu probleme de vedere. Culorile bine alese ajută la concentrare și reduc oboseala ochilor. Interfețele clare reduc timpul de învățare și cresc satisfacția utilizatorilor.
-            </p>
+        <main className="mx-auto pb-12 md:pb-16 lg:pb-24">
+          {/* De ce este importantă */}
+          <Section
+            id="why"
+            title="De ce este importantă accesibilitatea?"
+            intro={
+              <>
+                Te-ai gândit vreodată că nu toți oamenii văd culorile la fel? Alegerea lor cu grijă contează pentru milioane de oameni.
+                 Foarte mulți oameni din lume văd mai greu,
+                iar aproximativ 8 din 100 de băieți și bărbați văd culorile altfel decât ceilalți. Deci într-un grup de 12
+                băieți, unul poate vedea culorile altfel decât tine.
+              </>
+            }>
+            <div className="space-y-4">
+              <Txt>
+                Când creăm un site sau un desen, îl creăm pentru toți acești oameni, nu doar pentru cei care văd perfect. Gândește-te așa: dacă ai
+                avea un magazin, ai construi doar scări, fără rampă, pentru cei care merg în scaun cu rotile? Cu siguranță nu. La fel este și pe internet: un site trebuie
+                să poată fi folosit de toată lumea. Un site accesibil nu este mai urât, ci de obicei este mai clar și mai ușor de folosit.
+              </Txt>
+              <Txt>
+                Când te gândești la accesibilitate, îi ajuți pe toți. Textul care se vede bine este mai ușor de citit pentru oricine. Culorile alese
+                cu grijă te ajută să te concentrezi și îți obosesc mai puțin ochii. Un site clar se învață mai repede și este mai plăcut de folosit.
+              </Txt>
+            </div>
+
             
-            <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-8 border border-white/10 mb-8">
-              <h3 className="text-2xl font-bold text-white mb-6">Simulator de Contrast</h3>
-              <p className='text-white my-4 text-lg leading-relaxed'>
-                Contrastul este diferența de luminozitate dintre text și fundal. Este ca diferența dintre a șopti și a vorbi tare - unii oameni aud bine șoaptele, dar alții au nevoie de o voce mai tare pentru a înțelege mesajul.
-              </p>
-              <p className='text-white my-4 text-lg leading-relaxed'>
-                Când testezi contrastul, nu te uita doar la cum arată pe ecranul tău perfect calibrat într-o cameră întunecată. Gândește-te la oameni care citesc pe telefon în soare, la cei cu ecrane mai vechi, sau la cei care au văzul obosit după o zi lungă de muncă. În aceste condiții, un contrast slab devine practic imposibil de citit.
-              </p>
-              <p className='text-white my-4 text-lg leading-relaxed'>
-                De exemplu, textul negru pe fundal alb are un contrast de 21:1, ceea ce îl face perfect pentru citire în orice condiții. Textul gri deschis pe fundal alb are doar 2.8:1, iar multe persoane nu-l pot citi confortabil. Standardele internaționale spun că ai nevoie de cel puțin 4.5:1 pentru text normal și 3:1 pentru text mare sau bold.
-              </p>
-              
-              <div className="grid md:grid-cols-2 gap-8 mb-8">
-                <div>
-                  <h4 className="text-xl font-semibold text-white mb-4">Test de Contrast</h4>
-                  <div className="space-y-4">
-                    <div className="bg-white p-4 rounded-lg">
-                      <p className="text-black text-lg">Text negru pe fundal alb</p>
-                      <p className="text-gray-600 text-sm">Contrast: 21:1 - Excelent pentru citire</p>
-                    </div>
-                    <div className="bg-gray-200 p-4 rounded-lg">
-                      <p className="text-gray-600 text-lg">Text gri pe fundal gri deschis</p>
-                      <p className="text-gray-500 text-sm">Contrast: 2.8:1 - Insuficient, dificil de citit</p>
-                    </div>
-                    <div className="bg-blue-600 p-4 rounded-lg">
-                      <p className="text-white text-lg">Text alb pe fundal albastru</p>
-                      <p className="text-blue-100 text-sm">Contrast: 8.6:1 - Foarte bun pentru citire</p>
-                    </div>
-                  </div>
-                </div>
-                
-                <div>
-                  <h4 className="text-lg font-semibold text-white mb-4">Simulare Daltonism</h4>
-                  <div className="space-y-4">
-                    <div className="flex gap-2 mb-4">
-                      <div className="w-8 h-8 bg-red-500 rounded border-2 border-white/30"></div>
-                      <div className="w-8 h-8 bg-green-500 rounded border-2 border-white/30"></div>
-                      <div className="w-8 h-8 bg-blue-500 rounded border-2 border-white/30"></div>
-                      <div className="w-8 h-8 bg-yellow-500 rounded border-2 border-white/30"></div>
-                    </div>
-                    <p className="text-white/80 text-sm mb-2">Vedere normală</p>
-                    
-                    <div className="flex gap-2 mb-2">
-                      <div className="w-8 h-8 bg-yellow-600 rounded border-2 border-white/30"></div>
-                      <div className="w-8 h-8 bg-yellow-500 rounded border-2 border-white/30"></div>
-                      <div className="w-8 h-8 bg-blue-500 rounded border-2 border-white/30"></div>
-                      <div className="w-8 h-8 bg-yellow-400 rounded border-2 border-white/30"></div>
-                    </div>
-                    <p className="text-white/80 text-sm">Cum vede cineva cu protanopia</p>
-                  </div>
-                </div>
-              </div>
-              
-              <div className="bg-black/30 rounded-lg p-4">
-                <h4 className="text-lg font-semibold text-white mb-3">Checklist Rapid pentru Designeri</h4>
-                <div className="grid md:grid-cols-2 gap-4">
-                  <div>
-                    <p className="text-white/80 text-sm font-semibold mb-2">Contrast Minim Necesar</p>
-                    <ul className="space-y-1 text-white/70 text-sm">
-                      <li>Text normal (sub 18px): minim 4.5:1</li>
-                      <li>Text mare (peste 18px): minim 3:1</li>
-                      <li>Elemente UI interactive: minim 3:1</li>
-                    </ul>
-                  </div>
-                  <div>
-                    <p className="text-white/80 text-sm font-semibold mb-2">Principii pentru Culori</p>
-                    <ul className="space-y-1 text-white/70 text-sm">
-                      <li>Nu transmite informații doar prin culoare</li>
-                      <li>Evită combinațiile doar roșu-verde</li>
-                      <li>Testează cu simulatoare de daltonism</li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
+
+            
+
+            <div className="mt-4">
+              <Txt>
+                Multe firme descoperă că accesibilitatea le aduce lucruri bune: evită problemele cu legea, au mai mulți vizitatori, sunt mai ușor
+                de găsit pe internet și au o imagine mai bună. Accesibilitatea nu îți limitează imaginația: te ajută să găsești soluții mai bune pentru toată lumea.
+              </Txt>
             </div>
+          </Section>
 
-            <p className='text-white text-lg leading-relaxed'>
-              Multe companii descoperă că investiția în accesibilitate le aduce beneficii neașteptate. Nu doar că evită procesele judiciare costisitoare, dar văd și creșteri în numărul de utilizatori, îmbunătățiri în SEO și o imagine de brand mai pozitivă. Accesibilitatea nu este o restricție creativă - este o provocare care duce la soluții mai elegante și mai universale.
-            </p>
-          </section>
-
-          {/* Tipuri de Deficiențe Vizuale */}
-          <section className="mb-20">
-            <div className="text-center mb-12">
-              <h2 className="text-4xl font-bold text-white mb-4">Tipuri de Deficiențe Vizuale</h2>
-              <p className="text-xl text-white/80 w-full mx-auto">
-                Pentru a crea design-uri cu adevărat incluzive, trebuie să înțelegem diversitatea deficiențelor de vedere și cum afectează ele percepția culorilor și contrastului.
-              </p>
-            </div>
-
-            <p className='text-white text-lg leading-relaxed mb-8'>
-              Daltonismul nu înseamnă că oamenii văd lumea în alb și negru. De fapt, majoritatea persoanelor cu daltonism văd culori, dar au dificultăți în a distinge anumite combinații. Cel mai frecvent tip este daltonismul roșu-verde, care afectează capacitatea de a diferenția aceste culori, mai ales când sunt similare în intensitate. Imaginează-ți că încerci să citești un grafic unde linia roșie și cea verde arată aproape identic - exact așa se simt aceste persoane zilnic când întâlnesc design-uri inaccesibile.
+          {/* Cum văd oamenii culorile */}
+          <Section
+            id="vision"
+            title="Cum văd oamenii culorile"
+            intro={<>Ca să facem site-uri pentru toți, trebuie să înțelegem că oamenii văd lumea în feluri diferite. Iată câteva dintre ele.</>}>
+            <p className="mb-10 text-white/90">
+              Daltonismul nu înseamnă că oamenii văd lumea în alb și negru. De fapt, majoritatea celor care văd culorile altfel văd culorile, dar nu
+              pot deosebi unele dintre ele, oamenii încurcă roșul cu verdele. Imaginează-ți că ai un grafic în care linia roșie și linia verde
+              arată aproape la fel: exact așa se simt acești oameni când dau peste un site făcut fără să se gândească la ei.
             </p>
 
-            <div className="grid lg:grid-cols-2 gap-6">
-              {colorBlindnessTypes.map((type, index) => (
-                <div key={index} className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10">
-                  <div className="mb-4">
-                    <h3 className="text-xl font-bold text-white mb-2">{type.type}</h3>
-                    <p className="text-white/70 text-sm">{type.description}</p>
-                  </div>
-                  
-                  <div className="grid grid-cols-2 gap-4 mb-4">
-                    <div>
-                      <p className="text-white/80 text-sm font-semibold">Prevalența:</p>
-                      <p className="text-white text-lg">{type.prevalence}</p>
-                    </div>
-                    <div>
-                      <p className="text-white/80 text-sm font-semibold">Impact:</p>
-                      <p className="text-white/70 text-sm">{type.impact}</p>
-                    </div>
-                  </div>
-                  
-                  <div className="flex gap-2 mb-3">
+            <div className="grid divide-y divide-white/40 md:grid-cols-2 md:gap-x-8 md:gap-y-10 md:divide-y-0 lg:grid-cols-4 lg:gap-0 lg:divide-x">
+              {colorBlindnessTypes.map((type) => (
+                <div key={type.type} className="px-2 py-6 md:px-6 lg:px-8 lg:py-4">
+                  <h3 className="mb-3 text-lg font-bold text-[#22d3ee] md:text-xl lg:text-2xl">{type.type}</h3>
+                  <p className="mb-4 text-sm leading-relaxed text-white/80 md:text-base lg:text-lg">{type.description}</p>
+
+                  <p className="mb-1 text-sm font-semibold text-[#EE3D22]">Cât de des apare</p>
+                  <p className="mb-4 text-sm text-white/80 md:text-base">{type.frequency}</p>
+
+                  <p className="mb-1 text-sm font-semibold text-[#EE3D22]">Ce se întâmplă</p>
+                  <p className="mb-4 text-sm text-white/80 md:text-base">{type.impact}</p>
+
+                  <div className="mb-3 flex gap-2">
                     {type.colors.map((color, i) => (
-                      <div key={i} className="w-8 h-8 rounded border-2 border-white/30" style={{ backgroundColor: color }}></div>
+                      <Dot key={i} hex={color} className="border-2 border-white/30" />
                     ))}
                   </div>
-                  
-                  <p className="text-white/60 text-sm">{type.simulation}</p>
-                  
-                  {type.type === 'Protanopia' && (
-                    <div className="mt-4 p-3 bg-red-500/10 rounded-lg border border-red-500/30">
-                      <p className="text-white/80 text-sm">
-                        Aceasta este cea mai frecventă formă de daltonism. Persoanele cu protanopia confundă roșul cu galbenul sau maro, ceea ce face extrem de dificilă navigarea pe site-uri care folosesc doar aceste culori pentru a transmite informații importante.
-                      </p>
-                    </div>
-                  )}
+                  <p className="text-xs text-white/70 md:text-sm">{type.simulation}</p>
                 </div>
               ))}
             </div>
 
-            <div className="mt-8 bg-orange-500/10 backdrop-blur-sm rounded-2xl p-6 border border-orange-500/30">
-              <h3 className="text-xl font-bold text-orange-300 mb-4">Observații Importante despre Daltonism</h3>
-              <p className="text-white/80 leading-relaxed mb-4">
-                Un aspect crucial de înțeles este că daltonismul afectează în principal bărbații din cauza modului în care genele pentru percepția culorilor sunt localizate pe cromozomul X. De aceea prevalența la bărbați este mult mai mare decât la femei. În același timp, multe femei sunt "purtătoare" și pot avea o percepție a culorilor ușor diferită.
-              </p>
-              <p className="text-white/80 leading-relaxed">
-                Este important să realizezi că aceste statistici înseamnă că într-o echipă de 20 de persoane, probabil că 1-2 au vreo formă de deficiență vizuală. În audiența ta online, acest procent poate fi și mai mare, pentru că internetul oferă accesibilitate mai mare pentru persoanele cu dizabilități.
-              </p>
-            </div>
-          </section>
+            <Callout title="Lucruri bune de știut despre daltonism">
+              <div className="space-y-4">
+                <Txt>
+                  Cel mai des, oamenii care văd culorile altfel încurcă roșul cu verdele. De aceea un semafor ar fi greu de folosit dacă ar avea doar culori
+                  și nu ar conta și poziția luminilor.
+                </Txt>
+                <Txt>
+                  Daltonismul se moștenește în familie, de la părinți, și apare mult mai des la băieți decât la fete. Din acest motiv, aproximativ 8 din
+                  100 de băieți și bărbați văd culorile altfel, în timp ce la fete se întâmplă mult mai rar.
+                </Txt>
+                <Txt>
+                  Asta înseamnă că, într-o clasă mare, este foarte probabil ca măcar un coleg să vadă culorile altfel decât tine. De multe ori
+                  nici el nu știe deoarece așa a văzut lumea mereu.
+                </Txt>
+              </div>
+            </Callout>
+          </Section>
 
-         
-          <section className="mb-20">
-            <div className="text-center mb-12">
-              <h2 className="text-4xl font-bold text-white mb-4">Aspecte Legale și Standarde</h2>
-              <p className="text-xl text-white/80 w-full mx-auto">
-                Accesibilitatea nu este doar o chestiune de bunăvoință - în multe jurisdicții este o obligație legală cu consecințe financiare semnificative pentru nerespectare.
-              </p>
-            </div>
+          {/* Reguli și legi */}
+          
+          
+          {/* De ce merită efortul */}
+          <Section
+            id="benefits"
+            title="De ce merită efortul"
+            intro={<>Accesibilitatea nu este doar un lucru frumos de făcut: este și o idee bună pentru orice firmă.</>}>
+            <Txt className="mb-10 text-white/90">
+              Unii oameni cred că accesibilitatea costă mai mult. De fapt, un site care se citește ușor, se înțelege repede și poate fi folosit de toți
+              aduce mai mulți vizitatori și mai puține probleme. Un design mai bun pentru unii oameni este un design mai bun pentru toți.
+            </Txt>
 
-            <p className='text-white text-lg leading-relaxed mb-8'>
-              În ultimii ani, numărul proceselor judiciare legate de accesibilitatea digitală a crescut exponențial. Doar în SUA, în 2023 au fost depuse peste 4,000 de procese ADA legate de accesibilitatea site-urilor web. Costurile medii pentru o companie care pierde un astfel de proces depășesc $75,000, dar adevărata pagubă vine din reputația afectată și clienții pierduți. Multe companii descoperă că este mult mai ieftin să investească în accesibilitate de la început decât să remedieze problemele după un proces juridic.
-            </p>
-
-            <div className="grid lg:grid-cols-2 gap-6 mb-8">
-              {legalStandards.map((standard, index) => (
-                <div key={index} className="bg-blue-500/10 backdrop-blur-sm rounded-2xl p-6 border border-blue-500/30">
-                  <div className="mb-4">
-                    <h3 className="text-xl font-bold text-white">{standard.standard}</h3>
-                    <p className="text-white/70">{standard.region}</p>
-                  </div>
-                  
-                  <div className="space-y-3 mb-4">
-                    {standard.requirements.map((req, i) => (
-                      <div key={i} className="flex items-start gap-3">
-                        <span className="text-blue-400 mt-1 flex-shrink-0">•</span>
-                        <p className="text-white/80 text-sm">{req}</p>
-                      </div>
-                    ))}
-                  </div>
-                  
-                  <div className="bg-black/30 rounded-lg p-3">
-                    <p className="text-blue-300 text-sm font-semibold mb-1">Status actual:</p>
-                    <p className="text-white/70 text-sm">{standard.compliance}</p>
-                  </div>
-
-                  {standard.standard === 'WCAG 2.1 AA' && (
-                    <div className="mt-4 p-3 bg-green-500/10 rounded-lg border border-green-500/30">
-                      <p className="text-white/80 text-sm">
-                        WCAG este standardul de aur pentru accesibilitate. Nivelul AA este cel mai adoptat la nivel global și reprezintă un echilibru între accesibilitate și fezabilitate tehnică.
-                      </p>
-                    </div>
-                  )}
+            <SubHeading>Ce câștigă o firmă</SubHeading>
+            <div className="grid divide-y divide-white/40 md:grid-cols-2 md:gap-x-8 md:gap-y-10 md:divide-y-0 lg:grid-cols-4 lg:gap-0 lg:divide-x">
+              {businessBenefits.map((benefit) => (
+                <div key={benefit.benefit} className="px-2 py-6 md:px-6 lg:px-8 lg:py-4">
+                  <h3 className="mb-3 text-lg font-bold text-[#22d3ee] md:text-xl lg:text-2xl">{benefit.benefit}</h3>
+                  <p className="mb-4 text-lg font-bold text-[#EE3D22] md:text-xl">{benefit.stats}</p>
+                  <p className="mb-4 text-sm leading-relaxed text-white/80 md:text-base lg:text-lg">{benefit.description}</p>
+                  <p className="text-xs text-white/70 md:text-sm">
+                    <Gold>Ce poți face:</Gold> {benefit.actionable}
+                  </p>
                 </div>
               ))}
             </div>
 
-            <div className="bg-red-500/10 backdrop-blur-sm rounded-2xl p-6 border border-red-500/30 mb-8">
-              <h3 className="text-xl font-bold text-red-300 mb-4">Riscuri și Costuri Reale</h3>
-              <div className="grid md:grid-cols-3 gap-4 mb-4">
-                <div className="text-center">
-                  <div className="text-3xl font-bold text-red-400">$75,000</div>
-                  <p className="text-white/70 text-sm">Cost mediu proces ADA</p>
-                </div>
-                <div className="text-center">
-                  <div className="text-3xl font-bold text-red-400">+20%</div>
-                  <p className="text-white/70 text-sm">Creștere procese anual</p>
-                </div>
-                <div className="text-center">
-                  <div className="text-3xl font-bold text-red-400">74%</div>
-                  <p className="text-white/70 text-sm">Site-uri inaccesibile</p>
-                </div>
+           <Callout title="Un caz celebru: Target, 2008">
+  <div className="space-y-4">
+    <Txt>
+      În SUA există un lanț mare de magazine, <Gold>Target</Gold>, care vinde și pe internet. O organizație a persoanelor nevăzătoare i-a cerut firmei să își
+      facă site-ul mai ușor de folosit, pentru că oamenii care nu văd deloc nu puteau citi paginile și nici cumpăra de pe ele. Firma nu a făcut schimbările,
+      așa că organizația a dat-o în judecată.
+    </Txt>
+
+    <ul className="space-y-3 text-sm text-white/80 md:text-base lg:text-lg">
+      <li className="flex items-start gap-3 lg:gap-4">
+        <Bullet color="#EE3D22" />
+        <span><Gold>Cine:</Gold> organizația persoanelor nevăzătoare din SUA (National Federation of the Blind) și firma Target</span>
+      </li>
+      <li className="flex items-start gap-3 lg:gap-4">
+        <Bullet color="#22d3ee" />
+        <span><Gold>Unde:</Gold> la o instanță federală din California</span>
+      </li>
+      <li className="flex items-start gap-3 lg:gap-4">
+        <Bullet color="#EE22D3" />
+        <span><Gold>Când:</Gold> procesul a început în 2006, iar înțelegerea a fost semnată pe 27 august 2008</span>
+      </li>
+      <li className="flex items-start gap-3 lg:gap-4">
+        <Bullet color="#EE3D22" />
+        <span><Gold>De ce:</Gold> site-ul nu putea fi folosit de oamenii care nu văd și citesc paginile cu ajutorul unor programe care le spun pe voce</span>
+      </li>
+      <li className="flex items-start gap-3 lg:gap-4">
+        <Bullet color="#22d3ee" />
+        <span>
+          <Gold>Cum s-a terminat:</Gold> cele două părți au ajuns la o înțelegere. Target a pus deoparte 6 milioane de dolari pentru oamenii afectați și a promis
+          să își facă site-ul accesibil. Organizația a verificat apoi site-ul timp de trei ani.
+        </span>
+      </li>
+    </ul>
+
+    <Txt>
+      Cazul nu a fost despre culori, ci despre accesibilitate în general. A arătat însă multor firme că este mai bine să te gândești la toți oamenii de la
+      început, nu abia după ce apare o problemă.
+    </Txt>
+  </div>
+</Callout>
+
+          </Section>
+
+          {/* Exemple */}
+          
+
+          {/* Încheiere */}
+          <section className="my-[4%] text-left">
+            <h2 className="mb-4 text-base font-bold text-[#EE22D3] md:text-xl lg:mb-6 lg:text-2xl">Un site pentru toți, nu doar pentru câțiva</h2>
+            <div className="mb-10 space-y-4">
+              <p className="text-sm leading-relaxed text-white md:text-base lg:text-xl">
+                Accesibilitatea nu îți limitează imaginația: te ajută să găsești soluții mai inteligente. Când te gândești la oamenii care au cele mai mari
+                dificultăți, faci lucrurile mai bune pentru absolut toți utilizatorii.
+              </p>
+              <Txt>
+                Să faci un site accesibil nu înseamnă doar să eviți problemele cu legea. Înseamnă să ajungi la mai mulți oameni și să creezi lucruri
+                care chiar îi ajută pe toți. Astăzi, accesibilitatea este o abilitate importantă pentru oricine face site-uri sau desene.
+              </Txt>
+            </div>
+
+            <div className="mb-12 grid divide-y divide-white/40 md:grid-cols-2 md:gap-x-8 md:gap-y-10 md:divide-y-0 lg:grid-cols-4 lg:gap-0 lg:divide-x">
+              <div className="px-2 py-6 md:px-6 lg:px-8 lg:py-4">
+                <h3 className="mb-2 text-base font-semibold text-[#22d3ee] md:text-lg lg:text-xl">Verifică mereu</h3>
+                <p className="text-sm text-white/80 md:text-base">Testează accesibilitatea după fiecare schimbare</p>
               </div>
-              <p className="text-white/80 leading-relaxed">
-                Aceste cifre nu includ costurile indirecte: timpul echipei de a reface designul, pierderile de venituri în timpul redesign-ului, și poate cel mai important - încrederea pierdută a clienților. Multe companii raportează că investiția inițială în accesibilitate este de 10-20 de ori mai mică decât costul remedierii după un incident legal.
-              </p>
+              <div className="px-2 py-6 md:px-6 lg:px-8 lg:py-4">
+                <h3 className="mb-2 text-base font-semibold text-[#22d3ee] md:text-lg lg:text-xl">Gândește-te la toți</h3>
+                <p className="text-sm text-white/80 md:text-base">Ține cont de cât de diferiți sunt oamenii, încă de la început</p>
+              </div>
+              <div className="px-2 py-6 md:px-6 lg:px-8 lg:py-4">
+                <h3 className="mb-2 text-base font-semibold text-[#22d3ee] md:text-lg lg:text-xl">Respectă regulile</h3>
+                <p className="text-sm text-white/80 md:text-base">Folosește regulile WCAG ca punct de pornire</p>
+              </div>
+              <div className="px-2 py-6 md:px-6 lg:px-8 lg:py-4">
+                <h3 className="mb-2 text-base font-semibold text-[#22d3ee] md:text-lg lg:text-xl">Îmbunătățește mereu</h3>
+                <p className="text-sm text-white/80 md:text-base">Accesibilitatea este un drum, nu o linie de sosire</p>
+              </div>
             </div>
 
-            <p className='text-white text-lg leading-relaxed'>
-              În România, deși legislația este mai recentă, tendința este clară către armonizarea cu standardele europene. Ordonanța 25/2014 privind accesibilitatea site-urilor publice este doar începutul - experiențele din alte țări UE sugerează că legislația se va extinde și către sectorul privat în următorii ani. Companiile care anticipează aceste schimbări și implementează accesibilitatea proactiv vor avea un avantaj competitiv semnificativ.
-            </p>
-          </section>
-
-        
-          <section className="mb-20">
-            <div className="text-center mb-12">
-              <h2 className="text-4xl font-bold text-white mb-4">Implementare Tehnică</h2>
-              <p className="text-xl text-white/80 w-full mx-auto">
-                Accesibilitatea nu este doar o chestiune de design - ea trebuie implementată corect în cod pentru a funcționa în practică cu tehnologiile asistive.
-              </p>
-            </div>
-
-            <p className='text-white text-lg leading-relaxed mb-8'>
-              Mulți designeri excelenti creează mockup-uri frumoase și accesibile, dar aceste eforturi sunt zadarnice dacă implementarea tehnică nu respectă standardele. De exemplu, un buton poate să arate perfect accesibil vizual, dar dacă nu are atributele ARIA corecte sau nu poate fi navigat cu tastatura, devine inutil pentru persoanele care folosesc tehnologii asistive. Implementarea corectă necesită colaborare strânsă între designeri și developeri.
-            </p>
-
-            <div className="space-y-8">
-              {designPatterns.map((pattern, index) => (
-                <div key={index} className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10">
-                  <div className="mb-6">
-                    <h3 className="text-xl font-bold text-white mb-2">{pattern.pattern}</h3>
-                    <p className="text-white/70 leading-relaxed">{pattern.description}</p>
-                  </div>
-                  
-                  <div className="grid lg:grid-cols-2 gap-6">
-                    <div>
-                      <h4 className="text-lg font-semibold text-white mb-3">Tehnici de implementare:</h4>
-                      <div className="space-y-3">
-                        {pattern.techniques.map((technique, i) => (
-                          <div key={i} className="flex items-start gap-3">
-                            <span className="text-green-400 mt-1 flex-shrink-0">✓</span>
-                            <p className="text-white/80 text-sm">{technique}</p>
-                          </div>
-                        ))}
-                      </div>
-                      
-                      {pattern.pattern === 'Focus Management' && (
-                        <div className="mt-4 p-3 bg-yellow-500/10 rounded-lg border border-yellow-500/30">
-                          <p className="text-white/80 text-sm">
-                            Focus management este crucial pentru utilizatorii care navigheaza doar cu tastatura. Fără indicatori clari de focus, aceștia se pierd complet în interfață.
-                          </p>
-                        </div>
-                      )}
-                    </div>
-                    
-                    <div>
-                      <h4 className="text-lg font-semibold text-white mb-3">Exemplu de cod:</h4>
-                      <div className="bg-black/50 rounded-lg p-4">
-                        <pre className="text-green-300 text-xs overflow-x-auto">
-                          <code>{pattern.code}</code>
-                        </pre>
-                      </div>
-                      
-                      {pattern.pattern === 'Form Accessibility' && (
-                        <div className="mt-4 p-3 bg-blue-500/10 rounded-lg border border-blue-500/30">
-                          <p className="text-white/80 text-sm">
-                            Formularele inaccesibile sunt una dintre cele mai frustrante experiențe pentru utilizatorii cu dizabilități. Investește timp în a le face corect.
-                          </p>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-8 bg-purple-500/10 backdrop-blur-sm rounded-2xl p-6 border border-purple-500/30">
-              <h3 className="text-xl font-bold text-purple-300 mb-4">Instrumente pentru Testare Automată</h3>
-              <p className="text-white/80 leading-relaxed mb-4">
-                Testarea manuală este esențială, dar instrumentele automate pot detecta multe probleme de accesibilitate rapid și eficient. Axe-core, WAVE și Lighthouse sunt doar câteva dintre toolurile care pot fi integrate în workflow-ul de dezvoltare pentru a prinde problemele înainte ca acestea să ajungă la utilizatori.
-              </p>
-              <p className="text-white/80 leading-relaxed">
-                Totuși, amintește-ti că instrumentele automate detectează doar 30-40% din problemele de accesibilitate. Testarea cu utilizatori reali, mai ales cei care folosesc tehnologii asistive, rămâne cea mai valoroasă metodă de validare.
-              </p>
+            <div className="flex flex-wrap gap-4">
+              <Btn onClick={() => navigate('/teorie/psihologie')}>Explorează Psihologia Culorilor</Btn>
+              <Btn variant="solid" onClick={() => navigate('/quiz')}>
+                Testează-ți cunoștințele: Quiz Accesibilitate
+              </Btn>
             </div>
           </section>
-
-          {/* Workflow & ROI */}
-          <section className="mb-20">
-            <div className="text-center mb-12">
-              <h2 className="text-4xl font-bold text-white mb-4">Workflow și Impact Business</h2>
-              <p className="text-xl text-white/80 w-full mx-auto">
-                Accesibilitatea nu este doar "responsabilitatea socială" - este o decizie business inteligentă cu ROI măsurabil și beneficii concrete.
-              </p>
-            </div>
-
-            <p className='text-white text-lg leading-relaxed mb-8'>
-              Mulți manageri văd accesibilitatea ca pe un cost adițional, dar datele din industrie arată o realitate diferită. Companiile care implementează accesibilitate proactiv raportează creșteri medii de 15-25% în numărul de utilizatori, îmbunătățiri de 30% în metrici SEO și reduceri semnificative în costurile de suport tehnic. Motivul este simplu: designul accesibil este designul mai bun pentru toată lumea.
-            </p>
-
-            <div className="mb-12">
-              <h3 className="text-2xl font-bold text-white mb-6">Beneficii Business Concrete</h3>
-              <div className="grid lg:grid-cols-2 gap-6">
-                {businessBenefits.map((benefit, index) => (
-                  <div key={index} className="bg-green-500/10 backdrop-blur-sm rounded-2xl p-6 border border-green-500/30">
-                    <h4 className="text-xl font-bold text-white mb-3">{benefit.benefit}</h4>
-                    
-                    <div className="text-center mb-4">
-                      <div className="text-3xl font-bold text-green-400 mb-2">{benefit.stats}</div>
-                    </div>
-                    
-                    <p className="text-white/80 text-sm mb-4 leading-relaxed">{benefit.description}</p>
-                    
-                    <div className="bg-black/30 rounded-lg p-3">
-                      <p className="text-green-300 text-sm font-semibold mb-1">Cum să acționezi:</p>
-                      <p className="text-white/70 text-sm">{benefit.actionable}</p>
-                    </div>
-
-                    {benefit.benefit === 'Acces la Piață Extins' && (
-                      <div className="mt-4 p-3 bg-green-600/10 rounded-lg border border-green-600/30">
-                        <p className="text-white/80 text-sm">
-                          Puterea de cumpărare de $8 trilioane a persoanelor cu dizabilități este mai mare decât PIB-ul Germaniei. Aceasta este o piață enormă și loyal care este adesea ignorată de competiție.
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <h3 className="text-2xl font-bold text-white mb-6">Studii de Caz din Industrie</h3>
-              <p className='text-white text-lg leading-relaxed mb-6'>
-                Aceste exemple nu sunt ficțiune - sunt rezultate reale raportate de companii care au investit serios în accesibilitate. Observă că în fiecare caz, beneficiile au depășit cu mult investiția inițială.
-              </p>
-              
-              <div className="space-y-6">
-                {realWorldCases.map((caseStudy, index) => (
-                  <div key={index} className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10">
-                    <h4 className="text-xl font-bold text-white mb-4">{caseStudy.company}</h4>
-                    
-                    <div className="grid lg:grid-cols-3 gap-6 mb-4">
-                      <div>
-                        <h5 className="text-red-300 font-semibold mb-2">Provocarea inițială:</h5>
-                        <p className="text-white/80 text-sm leading-relaxed">{caseStudy.problem}</p>
-                      </div>
-                      <div>
-                        <h5 className="text-blue-300 font-semibold mb-2">Soluția adoptată:</h5>
-                        <p className="text-white/80 text-sm leading-relaxed">{caseStudy.solution}</p>
-                      </div>
-                      <div>
-                        <h5 className="text-green-300 font-semibold mb-2">Rezultate măsurate:</h5>
-                        <p className="text-white/80 text-sm leading-relaxed">{caseStudy.impact}</p>
-                      </div>
-                    </div>
-                    
-                    <div className="bg-black/30 rounded-lg p-4">
-                      <h5 className="text-yellow-300 font-semibold mb-3">Lecții cheie pentru alte companii:</h5>
-                      <div className="space-y-2">
-                        {caseStudy.learnings.map((learning, i) => (
-                          <div key={i} className="flex items-start gap-3">
-                            <span className="text-yellow-400 mt-1 flex-shrink-0">→</span>
-                            <p className="text-white/70 text-sm">{learning}</p>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    {caseStudy.company === 'Target Corporation' && (
-                      <div className="mt-4 p-3 bg-red-500/10 rounded-lg border border-red-500/30">
-                        <p className="text-white/80 text-sm">
-                          Cazul Target din 2006 a fost un moment de cotitură pentru industrie. Procesul a durat 6 ani și a costat milioane, dar a sensibilizat întreaga industrie asupra importanței accesibilității.
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-
-      
-          <section className="mb-20">
-            <div className="text-center mb-12">
-              <h2 className="text-4xl font-bold text-white mb-4">Exemple Practice și Comparații</h2>
-              <p className="text-xl text-white/80 w-full mx-auto">
-                Nimic nu învață mai bine decât exemplele concrete. Aceste comparații îți vor arăta exact ce funcționează și ce trebuie evitat în designul accesibil.
-              </p>
-            </div>
-
-            <p className='text-white text-lg leading-relaxed mb-8'>
-              În practica de zi cu zi, diferența dintre un design accesibil și unul problematic poate părea subtilă, dar impactul asupra utilizatorilor este dramatic. Un grafic care folosește doar culoarea roșie și verde pentru a diferenția datele poate fi complet inutil pentru 8% din popolazione masculină. În schimb, același grafic cu culori distincte PLUS simboluri sau texturi devine accesibil pentru toți, fără să-și piardă din claritatea vizuală.
-            </p>
-
-            <div className="mb-12">
-              <h3 className="text-2xl font-bold text-green-400 mb-6">Exemple de Design Accesibil Reușit</h3>
-              <p className='text-white leading-relaxed mb-6'>
-                Aceste exemple demonstrează că accesibilitatea nu limitează creativitatea - o orientează către soluții mai elegante și universale.
-              </p>
-              
-              <div className="grid lg:grid-cols-2 gap-6">
-                {goodExamples.map((example, index) => (
-                  <div key={index} className="bg-green-500/10 backdrop-blur-sm rounded-2xl p-6 border border-green-500/30">
-                    <h4 className="text-xl font-bold text-white mb-3">{example.title}</h4>
-                    <p className="text-white/80 text-sm mb-4 leading-relaxed">{example.description}</p>
-                    
-                    <div className="flex gap-2 mb-4">
-                      {example.colors.map((color, i) => (
-                        <div key={i} className="relative">
-                          <div className="w-10 h-10 rounded border-2 border-white/30" style={{ backgroundColor: color }}></div>
-                          {example.shapes && (
-                            <span className="absolute inset-0 flex items-center justify-center text-white text-sm font-bold">
-                              {example.shapes[i]}
-                            </span>
-                          )}
-                          {example.patterns && (
-                            <span className="absolute inset-0 flex items-center justify-center text-white text-xs">
-                              {example.patterns[i]}
-                            </span>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                    
-                    <div className="bg-black/30 rounded-lg p-3 mb-3">
-                      <p className="text-green-300 text-sm font-semibold mb-1">De ce funcționează:</p>
-                      <p className="text-white/70 text-sm leading-relaxed">{example.accessibility}</p>
-                    </div>
-                    
-                    <div className="bg-black/30 rounded-lg p-3">
-                      <p className="text-green-300 text-sm font-semibold mb-1">Optimizări suplimentare:</p>
-                      <p className="text-white/70 text-sm leading-relaxed">{example.improvement}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <h3 className="text-2xl font-bold text-red-400 mb-6">Greșeli Frecvente de Evitat</h3>
-              <p className='text-white leading-relaxed mb-6'>
-                Aceste exemple sunt extrem de comune în designul digital de astăzi. Recunoașterea lor te va ajuta să eviți capcanele care fac designurile inaccesibile.
-              </p>
-              
-              <div className="grid lg:grid-cols-2 gap-6">
-                {badExamples.map((example, index) => (
-                  <div key={index} className="bg-red-500/10 backdrop-blur-sm rounded-2xl p-6 border border-red-500/30">
-                    <h4 className="text-xl font-bold text-white mb-3">{example.title}</h4>
-                    <p className="text-white/80 text-sm mb-4 leading-relaxed">{example.problem}</p>
-                    
-                    <div className="flex gap-2 mb-4">
-                      {example.colors.map((color, i) => (
-                        <div key={i} className="w-10 h-10 rounded border-2 border-white/30" style={{ backgroundColor: color }}></div>
-                      ))}
-                    </div>
-                    
-                    <div className="bg-black/30 rounded-lg p-3 mb-3">
-                      <p className="text-red-300 text-sm font-semibold mb-1">De ce este problematic:</p>
-                      <p className="text-white/70 text-sm leading-relaxed">{example.issue}</p>
-                    </div>
-                    
-                    <div className="bg-black/30 rounded-lg p-3">
-                      <p className="text-yellow-300 text-sm font-semibold mb-1">Cum să remediezi:</p>
-                      <p className="text-white/70 text-sm leading-relaxed">{example.solution}</p>
-                    </div>
-
-                    {example.title === 'Doar Roșu-Verde' && (
-                      <div className="mt-4 p-3 bg-red-600/10 rounded-lg border border-red-600/30">
-                        <p className="text-white/80 text-sm">
-                          Aceasta este cea mai frecventă greșeală în designul digital. Combinația roșu-verde este problematică pentru aproape 10% din utilizatorii masculini.
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-
-    
-          <section className="text-center">
-            <div className="bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-pink-500/10 backdrop-blur-sm rounded-2xl p-8 border border-white/10">
-              <h3 className="text-3xl font-bold text-white mb-6">Designul pentru Toți - Nu Doar pentru Câțiva</h3>
-              <p className="text-white/80 leading-relaxed mb-6 w-full mx-auto text-lg">
-                Accesibilitatea nu este o restricție care limitează creativitatea - este un cataliza care împinge designerii către soluții mai inteligente, mai universale și mai eficiente. Când creezi pentru persoanele cu cele mai mari provocări de accesibilitate, îmbunătățești experiența pentru absolut toți utilizatorii.
-              </p>
-              
-              <p className="text-white/80 leading-relaxed mb-8 w-full mx-auto">
-                Investiția în accesibilitate nu este doar despre evitarea proceselor judiciare sau respectarea regulamentelor - este despre extinderea pieței, îmbunătățirea brandului și crearea de produse care cu adevărat servesc diversitatea umană. În era digitală, accesibilitatea nu mai este opțională; este o competența esențială pentru orice designer sau dezvoltator serios.
-              </p>
-              
-              <div className="grid md:grid-cols-4 gap-4 mb-8">
-                <div className="bg-white/10 rounded-lg p-4">
-                  <h4 className="text-lg font-semibold text-white mb-2">Testare Constantă</h4>
-                  <p className="text-white/70 text-sm">Verifică accesibilitatea în fiecare iterație</p>
-                </div>
-                <div className="bg-white/10 rounded-lg p-4">
-                  <h4 className="text-lg font-semibold text-white mb-2">Gândire Incluzivă</h4>
-                  <p className="text-white/70 text-sm">Consideră diversitatea utilizatorilor de la început</p>
-                </div>
-                <div className="bg-white/10 rounded-lg p-4">
-                  <h4 className="text-lg font-semibold text-white mb-2">Standarde Respectate</h4>
-                  <p className="text-white/70 text-sm">Folosește WCAG ca ghid de bază</p>
-                </div>
-                <div className="bg-white/10 rounded-lg p-4">
-                  <h4 className="text-lg font-semibold text-white mb-2">Îmbunătățire Continuă</h4>
-                  <p className="text-white/70 text-sm">Accesibilitatea este un proces, nu o destinație</p>
-                </div>
-              </div>
-              
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <button
-                  onClick={() => navigate('/teorie/psihologie')}
-                  className="bg-gradient-to-r from-indigo-500 to-purple-500 text-white px-6 py-3 rounded-xl font-semibold hover:from-indigo-600 hover:to-purple-600 transition-all duration-300"
-                >
-                  Explorează Psihologia Culorilor
-                </button>
-                <button
-                  onClick={() => navigate('/quiz')}
-                  className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-6 py-3 rounded-xl font-semibold hover:from-purple-600 hover:to-pink-600 transition-all duration-300"
-                >
-                  Testează-ți Cunoștințele - Quiz Accesibilitate
-                </button>
-              </div>
-            </div>
-          </section>
-        </div>
-
-       
-       
+        </main>
       </div>
     </div>
   );
