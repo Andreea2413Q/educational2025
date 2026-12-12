@@ -1,655 +1,523 @@
-import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
-const ColorHarmonyPresentation = () => {
-  const navigate = useNavigate();
+// Roluri: titluri = magenta (#EE22D3) | subtitluri = cyan (#22d3ee) | evidențieri = alb / auriu (#EE3D22) | fundal = #0f0a1f
+// Responsive: telefon (implicit) < tabletă (md:) < desktop (lg:)
 
-  const harmonyTypes = [
-    {
-      name: 'Complementare',
-      description: 'Culori opuse pe roata cromatică',
-      colors: [
-        { name: 'Roșu + Verde', bg: 'bg-gradient-to-r from-red-500 to-green-500' },
-        { name: 'Albastru + Portocaliu', bg: 'bg-gradient-to-r from-blue-500 to-orange-500' },
-        { name: 'Galben + Violet', bg: 'bg-gradient-to-r from-yellow-500 to-purple-500' }
-      ],
-      usage: 'Perfect pentru contrast maxim și puncte focale dramatice',
-      effect: 'Vibrant, energic, atrage atenția'
-    },
-    {
-      name: 'Analoge',
-      description: 'Culori vecine pe roata cromatică',
-      colors: [
-        { name: 'Apus de soare', bg: 'bg-gradient-to-r from-red-500 via-orange-500 to-yellow-500' },
-        { name: 'Ocean calm', bg: 'bg-gradient-to-r from-blue-600 via-blue-400 to-cyan-400' },
-        { name: 'Pădure verde', bg: 'bg-gradient-to-r from-yellow-400 via-green-400 to-blue-400' }
-      ],
-      usage: 'Ideal pentru fundal-uri și atmosfere relaxante',
-      effect: 'Calm, natural, armonios'
-    },
-    {
-      name: 'Triadice',
-      description: 'Trei culori egal distanțate',
-      colors: [
-        { name: 'Triada primară', bg: 'bg-gradient-to-r from-red-500 via-blue-500 to-yellow-400' },
-        { name: 'Triada secundară', bg: 'bg-gradient-to-r from-orange-500 via-green-500 to-purple-500' }
-      ],
-      usage: 'Excelent pentru designuri creative și echilibrate',
-      effect: 'Dinamic, echilibrat, versatil'
-    },
-    {
-      name: 'Monocromatice',
-      description: 'Variații ale aceleiași culori',
-      colors: [
-        { name: 'Albastru elegant', bg: 'bg-gradient-to-r from-blue-900 via-blue-500 to-blue-100' },
-        { name: 'Verde natural', bg: 'bg-gradient-to-r from-green-900 via-green-500 to-green-100' },
-        { name: 'Violet luxos', bg: 'bg-gradient-to-r from-purple-900 via-purple-500 to-purple-100' }
-      ],
-      usage: 'Perfect pentru branding sofisticat și minimal',
-      effect: 'Elegant, coerent, profesional'
-    }
-  ];
+// ---------- Date ----------
+// roata digitală: 12 culori, la câte 30° (nuanța în grade)
 
-  const practicalRules = [
-    {
-      rule: '60-30-10',
-      description: '60% culoare dominantă, 30% secundară, 10% accent',
-      explanation: 'Natura folosește proporția aurie (1:1.618) nu doar în forme, ci și în combinațiile de culori care ne par plăcute ochiului. Când aplicăm această proporție în palete - 62% culoare dominantă, 38% secundară - obții un echilibru vizual care pare "natural" și estetic plăcut, chiar dacă observatorul nu înțelege de ce îi place combinația respectivă.',
-      example: 'Fundal alb (60%) + elemente gri (30%) + accente colorate (10%)',
-      visual: (
-        <div className="flex h-8 rounded overflow-hidden">
-          <div className="bg-gray-100 w-3/5"></div>
-          <div className="bg-gray-400 w-3/10"></div>
-          <div className="bg-blue-500 w-1/10"></div>
-        </div>
-      )
-    },
-    {
-      rule: 'Temperatura',
-      description: 'Combină culori calde cu reci pentru echilibru',
-      explanation: 'Temperaturile diferite ale culorilor pot influența fundamental percepția spațială și emoțională. Culorile calde (roșu, portocaliu, galben) par să se apropie de observator și creează o senzație de intimitate și energie, în timp ce culorile reci (albastru, verde, violet) par să se retragă și transmit calm și profesionalism. Echilibrarea acestora în design creează profunzime vizuală și previne oboseala ochiului.',
-      example: 'Albastru rece + portocaliu cald = contrast plăcut',
-      visual: (
-        <div className="flex h-8 rounded overflow-hidden">
-          <div className="bg-blue-500 w-1/2"></div>
-          <div className="bg-orange-500 w-1/2"></div>
-        </div>
-      )
-    },
-    {
-      rule: 'Contextul',
-      description: 'Aceeași culoare arată diferit pe fundaluri diferite',
-      explanation: 'Fenomenul de contrast simultan înseamnă că percepția unei culori este influențată dramatic de culorile din jurul ei. De exemplu, un gri neutral va părea mai albăstrui pe un fundal portocaliu și mai portocaliu pe un fundal albastru. Acest principiu este crucial în designul UI/UX, unde culorile trebuie să funcționeze pe diferite tipuri de conținut și în diverse contexte de utilizare.',
-      example: 'Gri pare albăstrui lângă portocaliu',
-      visual: (
-        <div className="flex gap-2">
-          <div className="bg-orange-200 p-2 rounded">
-            <div className="w-6 h-6 bg-gray-400 rounded"></div>
+
+const wheelColor = (h, l = 55) => `hsl(${h} 85% ${l}%)`;
+
+const hueNames = [
+  'Roșu', 'Portocaliu', 'Galben', 'Verde-gălbui', 'Verde', 'Verde-albăstrui',
+  'Cyan', 'Azur', 'Albastru', 'Violet', 'Magenta', 'Roz',
+];
+
+// picks(b) = culorile armoniei, pornind de la culoarea aleasă b (0..11)
+const wheelHarmonies = [
+  {
+    id: 'complementary',
+    name: 'Complementare',
+    picks: (b) => [b, (b + 6) % 12],
+    link: true,
+    text: 'Două culori opuse pe roată. Dau cel mai puternic contrast de nuanță.',
+  },
+  {
+    id: 'analogous',
+    name: 'Analoge',
+    picks: (b) => [(b + 11) % 12, b, (b + 1) % 12],
+    text: 'Trei culori vecine pe roată. Par calme și se potrivesc ușor, dar contrastul dintre ele este mic.',
+  },
+  {
+    id: 'triadic',
+    name: 'Triadice',
+    picks: (b) => [b, (b + 4) % 12, (b + 8) % 12],
+    link: true,
+    text: 'Trei culori la distanță egală pe roată, ca vârfurile unui triunghi. Dau varietate. Ca să nu fie prea zgomotoase, lasă una să domine.',
+  },
+  {
+    id: 'mono',
+    name: 'Monocromatice',
+    picks: (b) => [b],
+    shades: [20, 35, 55, 75, 90],
+    text: 'O singură culoare, în nuanțe mai închise și mai deschise. Paleta este coerentă, dar are puțină varietate.',
+  },
+];
+
+const harmonyColors = (h, b) =>
+  h.shades ? h.shades.map((l) => wheelColor(b * 30, l)) : h.picks(b).map((i) => wheelColor(i * 30));
+
+const practicalRules = [
+   {
+    rule: '60-30-10',
+    description: '60% culoare dominantă, 30% secundară, 10% accent.',
+    explanation:
+      'Este o recomandare de proporții folosită în design: o culoare domină, alta o completează, iar accentul apare puțin, ca să iasă în evidență. Procentele sunt orientative, nu exacte.',
+    example: 'Într-o cameră: pereți crem (60%), canapea albastru închis (30%), perne portocalii (10%).',
+    visual: (
+      <div className="flex h-8 overflow-hidden rounded border border-white/40">
+        <div style={{ width: '60%', backgroundColor: '#F5EFE6' }} />
+        <div style={{ width: '30%', backgroundColor: '#1E3A5F' }} />
+        <div style={{ width: '10%', backgroundColor: '#F28C28' }} />
+      </div>
+    ),
+  },
+  
+  {
+    rule: 'Contextul',
+    description: 'Aceeași culoare arată diferit pe fundaluri diferite.',
+    explanation:
+      'Ochiul nu vede o culoare singură, ci o compară cu ce e în jurul ei. De aceea aceeași culoare poate părea mai deschisă, mai închisă sau puțin schimbată, în funcție de fundal. Specialiștii numesc asta contrast simultan.',
+    example:
+      'Același albastru poate părea diferit pe portocaliu și pe mov închis. Același roșu pare mai deschis pe mov închis și mai închis pe alb.',
+    visual: (
+      <div className="flex flex-col items-center gap-3">
+        <div className="flex gap-3">
+          <div
+            className="flex h-24 w-24 items-center justify-center rounded"
+            style={{ backgroundColor: '#EE3D22' }}>
+            <div className="h-12 w-12 rounded" style={{ backgroundColor: '#22d3ee' }} />
           </div>
-          <div className="bg-blue-200 p-2 rounded">
-            <div className="w-6 h-6 bg-gray-400 rounded"></div>
+          <div
+            className="flex h-24 w-24 items-center justify-center rounded border border-white/40"
+            style={{ backgroundColor: '#0f0a1f' }}>
+            <div className="h-12 w-12 rounded" style={{ backgroundColor: '#22d3ee' }} />
           </div>
         </div>
-      )
-    }
-  ];
-
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900">
-      <div className="w-[95%] mx-auto px-4">
-        <div className="pt-20 pb-16 px-8">
-          <div className="w-full text-center">
-            <div className="flex items-center justify-center gap-4 mb-8">
-              <button
-                onClick={() => navigate('/teorie')}
-                className="bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-lg transition-colors flex items-center gap-2"
-              >
-                Înapoi la Teorie
-              </button>
-            </div>
-            
-            <h1 className="text-5xl md:text-7xl font-bold mb-6 bg-gradient-to-r from-pink-400 via-purple-400 to-indigo-400 bg-clip-text text-transparent">
-              Armonia Cromatică
-            </h1>
-            <p className="text-2xl text-white/80 leading-relaxed w-full mx-auto">
-              Învață să combini culorile perfect: complementare, analoge, triadice și monocromatice pentru designuri profesionale și atractive.
-            </p>
+        <div className="flex gap-3">
+          <div
+            className="flex h-24 w-24 items-center justify-center rounded border border-white/40"
+            style={{ backgroundColor: '#0f0a1f' }}>
+            <div className="h-12 w-12 rounded" style={{ backgroundColor: '#E53935' }} />
           </div>
-        </div>
-
-        <div className="w-[95%] mx-auto px-8 pb-20">
-          <section className="mb-20">
-            <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-8 border border-white/10">
-              <h2 className="text-4xl font-bold text-white mb-6">De Ce Contează Armonia Cromatică?</h2>
-              <p className='text-white text-lg leading-relaxed mb-4'>
-                Culorile nu doar că arată bine împreună - ele creează și răspunsuri emoționale specifice care influențează comportamentul utilizatorilor. O paletă complementară roșu-verde poate transmite energie și vitalitate, perfectă pentru branduri sportive, în timp ce o paletă analogă albastru-verde sugerează calm și încredere, ideală pentru servicii financiare sau medicale. Fiecare combinație are propria personalitate și impact psihologic asupra observatorului.
-              </p>
-              <p className='text-white text-lg leading-relaxed mb-6'>
-                Asocierile culturale joacă un rol crucial în percepția armoniei cromatice. Combinația roșu-auriu este considerată norocoasă în cultura chineză, dar poate părea agresivă în contexte occidentale. Un designer profesionist adaptează paleta în funcție de audiența țintă și contextul cultural, înțelegând că aceeași armonie poate transmite mesaje complet diferite în diverse părți ale lumii. Din punct de vedere neurologic, creierul procesează culorile armonioase mai rapid și cu mai puțin efort, ceea ce duce la o experiență plăcută și la o percepție pozitivă a brandului sau produsului.
-              </p>
-              <p className='text-white text-lg leading-relaxed mb-6'>
-                Studiile de neuromarketing demonstrează că deciziile de cumpărare sunt luate în primele 90 de secunde de interacțiune cu un produs, iar 62-90% din această evaluare se bazează exclusiv pe culoare. Acest lucru înseamnă că armonia cromatică nu este doar o chestiune estetică, ci un factor determinant în succesul comercial. Companiile care investesc în palete coerente și armonioase raportează creșteri medii de 23% în recunoașterea brandului și 15% în loialitatea clienților.
-              </p>
-              
-              <div className="grid md:grid-cols-2 gap-8">
-                <div>
-                  <h3 className="text-2xl font-semibold text-white mb-4">Puterea Combinațiilor</h3>
-                  <ul className="space-y-3 text-white/80 text-lg">
-                    <li className="flex items-start gap-3">
-                      <span className="text-pink-400 mt-1">•</span>
-                      <span>Creează echilibru vizual și plăcere estetică naturală</span>
-                    </li>
-                    <li className="flex items-start gap-3">
-                      <span className="text-purple-400 mt-1">•</span>
-                      <span>Ghidează ochiul prin design în mod intuitiv și eficient</span>
-                    </li>
-                    <li className="flex items-start gap-3">
-                      <span className="text-indigo-400 mt-1">•</span>
-                      <span>Transmite emoții și mesaje specifice fără cuvinte</span>
-                    </li>
-                    <li className="flex items-start gap-3">
-                      <span className="text-blue-400 mt-1">•</span>
-                      <span>Diferențiază lucrul profesional de cel amateur</span>
-                    </li>
-                  </ul>
-                </div>
-                <div>
-                  <h3 className="text-2xl font-semibold text-white mb-4">Beneficii Practice Măsurabile</h3>
-                  <ul className="space-y-3 text-white/80 text-lg">
-                    <li className="flex items-start gap-3">
-                      <span className="text-cyan-400 mt-1">•</span>
-                      <span>Îmbunătățește recunoașterea brandului cu până la 80%</span>
-                    </li>
-                    <li className="flex items-start gap-3">
-                      <span className="text-teal-400 mt-1">•</span>
-                      <span>Mărește rata de conversie în design cu 15-20%</span>
-                    </li>
-                    <li className="flex items-start gap-3">
-                      <span className="text-green-400 mt-1">•</span>
-                      <span>Creează conexiuni emoționale mai puternice cu audiența</span>
-                    </li>
-                    <li className="flex items-start gap-3">
-                      <span className="text-lime-400 mt-1">•</span>
-                      <span>Accelerează procesul de luare a deciziilor</span>
-                    </li>
-                  </ul>
-                </div>
-              </div>
-              
-              <div className="mt-8 bg-gradient-to-r from-purple-500/20 to-pink-500/20 rounded-xl p-6">
-                <h3 className="text-xl font-semibold text-white mb-3">Impact Demonstrat în Studii</h3>
-                <div className="grid md:grid-cols-3 gap-4 text-base">
-                  <div className="text-center">
-                    <div className="text-2xl font-bold text-pink-400">85%</div>
-                    <p className="text-white/80">din deciziile de cumpărare sunt influențate de culoare</p>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-2xl font-bold text-purple-400">200%</div>
-                    <p className="text-white/80">creșterea recunoașterii brandului cu culori corecte</p>
-                  </div>
-                  <div className="text-center">
-                    <div className="text-2xl font-bold text-indigo-400">73%</div>
-                    <p className="text-white/80">din companii folosesc culoarea strategic în branding</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <section className="mb-20">
-            <div className="text-center mb-12">
-              <h2 className="text-4xl font-bold text-white mb-4">Tipuri de Armonii Cromatice</h2>
-              <p className="text-xl text-white/80 w-full mx-auto">
-                Patru tipuri fundamentale de combinații care funcționează mereu, bazate pe principii matematice și perceptuale validate științific.
-              </p>
-            </div>
-
-            <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-8 border border-white/10 mb-12">
-              <h3 className="text-2xl font-semibold text-white mb-6 text-center">Roata Cromatică - Baza Tuturor Armoniilor</h3>
-              <p className="text-white text-lg leading-relaxed mb-6">
-                Roata cromatică nu este doar un instrument vizual - este o reprezentare a modului în care ochiul uman percepe și procesează culorile. Bazată pe teoriile lui Isaac Newton și dezvoltată de Johannes Itten la Bauhaus, această roată reflectă relațiile matematice dintre culori care creează plăcerea estetică. Când înțelegi aceste relații, nu mai alegi culorile la întâmplare, ci folosești principii științifice pentru a crea combinații care funcționează predictibil.
-              </p>
-              <p className="text-white text-lg leading-relaxed mb-6">
-                Cercetările în neuropsihologie au demonstrat că anumite combinații de culori activează centrele de plăcere din creier prin sincronizarea undelor cerebrale. Armoniile bazate pe proporții matematice - cum ar fi complementarele la 180° sau triadicele la 120° - creează un ritm vizual care rezonează cu structurile neuronale responsabile pentru percepția estetică. De aceea anumite palete "se simt bine" chiar și pentru persoanele fără pregătire artistică.
-              </p>
-              
-              <div className="flex flex-col lg:flex-row items-center gap-8">
-                <div className="flex-1 text-center">
-                  <div className="relative mx-auto" style={{ width: 300, height: 300 }}>
-                    <svg width="300" height="300" className="absolute inset-0">
-                      {[
-                        '#FF0000', '#FF8000', '#FFFF00', '#80FF00', '#00FF00', '#00FF80',
-                        '#00FFFF', '#0080FF', '#0000FF', '#8000FF', '#FF00FF', '#FF0080'
-                      ].map((color, index) => {
-                        const angle = (index * 30) - 90;
-                        const radian = (angle * Math.PI) / 180;
-                        const radius = 120;
-                        const centerX = 150;
-                        const centerY = 150;
-                        const x = centerX + radius * Math.cos(radian);
-                        const y = centerY + radius * Math.sin(radian);
-                        
-                        return (
-                          <circle
-                            key={index}
-                            cx={x}
-                            cy={y}
-                            r="20"
-                            fill={color}
-                            stroke="#fff"
-                            strokeWidth="3"
-                            className="transition-all duration-300 hover:r-25 cursor-pointer"
-                          />
-                        );
-                      })}
-                      
-                      <line x1="30" y1="150" x2="270" y2="150" stroke="rgba(255,255,255,0.3)" strokeWidth="2" strokeDasharray="5,5"/>
-                      <line x1="150" y1="30" x2="150" y2="270" stroke="rgba(255,255,255,0.3)" strokeWidth="2" strokeDasharray="5,5"/>
-                      
-                      <circle cx="150" cy="150" r="30" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.3)" strokeWidth="2"/>
-                      <text x="150" y="155" textAnchor="middle" fill="white" fontSize="12" fontWeight="bold">Roata</text>
-                    </svg>
-                  </div>
-                </div>
-                
-                <div className="flex-1 space-y-4">
-                  <div className="bg-red-500/20 rounded-lg p-4">
-                    <h4 className="text-red-300 font-semibold mb-2 text-xl">Culori Primare</h4>
-                    <p className="text-white/80 text-lg">Roșu, Albastru, Galben - baza tuturor celorlalte culori, nu pot fi obținute prin amestec. Acestea corespund aproximativ cu sensibilitatea maximă a celor trei tipuri de conuri din retină.</p>
-                    <div className="flex gap-2 mt-2">
-                      <div className="w-6 h-6 bg-red-500 rounded-full border-2 border-white/30"></div>
-                      <div className="w-6 h-6 bg-blue-500 rounded-full border-2 border-white/30"></div>
-                      <div className="w-6 h-6 bg-yellow-500 rounded-full border-2 border-white/30"></div>
-                    </div>
-                  </div>
-                  
-                  <div className="bg-orange-500/20 rounded-lg p-4">
-                    <h4 className="text-orange-300 font-semibold mb-2 text-xl">Culori Secundare</h4>
-                    <p className="text-white/80 text-lg">Verde, Portocaliu, Violet - rezultatul amestecării în proporții egale a primarelor. Acestea sunt cele mai vibrante când sunt obținute prin amestec optic, nu fizic.</p>
-                    <div className="flex gap-2 mt-2">
-                      <div className="w-6 h-6 bg-green-500 rounded-full border-2 border-white/30"></div>
-                      <div className="w-6 h-6 bg-orange-500 rounded-full border-2 border-white/30"></div>
-                      <div className="w-6 h-6 bg-purple-500 rounded-full border-2 border-white/30"></div>
-                    </div>
-                  </div>
-                  
-                  <div className="bg-yellow-500/20 rounded-lg p-4">
-                    <h4 className="text-yellow-300 font-semibold mb-2 text-xl">Relațiile Matematice</h4>
-                    <ul className="text-white/80 text-lg space-y-1">
-                      <li>• Culorile opuse (180°) = complementare cu contrast maxim</li>
-                      <li>• Culorile vecine (30-60°) = analoge cu armonie naturală</li>
-                      <li>• 3 culori la 120° = triadice cu echilibru perfect</li>
-                      <li>• Variații ale uneia = monocromatice pentru eleganță</li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="grid lg:grid-cols-2 gap-8">
-              {harmonyTypes.map((harmony, index) => (
-                <div key={index} className="bg-white/5 backdrop-blur-sm rounded-2xl p-8 border border-white/10 hover:border-white/30 transition-all duration-300">
-                  <div className="mb-6">
-                    <h3 className="text-2xl font-bold text-white mb-2">{harmony.name}</h3>
-                    <p className="text-white/60 text-lg">{harmony.description}</p>
-                  </div>
-                  
-                  <div className="space-y-3 mb-6">
-                    {harmony.colors.map((color, i) => (
-                      <div key={i} className="space-y-2">
-                        <div className={`h-8 rounded-lg ${color.bg}`}></div>
-                        <p className="text-white/70 text-sm">{color.name}</p>
-                      </div>
-                    ))}
-                  </div>
-                  
-                  <div className="space-y-3">
-                    <div className="bg-black/30 rounded-lg p-3">
-                      <p className="text-white/80 text-sm font-semibold mb-1">Când să folosești:</p>
-                      <p className="text-white/70 text-sm">{harmony.usage}</p>
-                    </div>
-                    <div className="bg-black/30 rounded-lg p-3">
-                      <p className="text-white/80 text-sm font-semibold mb-1">Efectul psihologic:</p>
-                      <p className="text-white/70 text-sm">{harmony.effect}</p>
-                    </div>
-                  </div>
-
-                  {harmony.name === 'Complementare' && (
-                    <div className="mt-4 p-3 bg-red-500/10 rounded-lg border border-red-500/30">
-                      <p className="text-white/80 text-sm">
-                        Atenție: Culorile complementare pure pot crea vibrații vizuale neplăcute când sunt folosite în proporții egale. Folosește una ca dominantă și cealaltă ca accent pentru a evita oboseala vizuală.
-                      </p>
-                    </div>
-                  )}
-
-                  {harmony.name === 'Monocromatice' && (
-                    <div className="mt-4 p-3 bg-blue-500/10 rounded-lg border border-blue-500/30">
-                      <p className="text-white/80 text-sm">
-                        Palettele monocromatice sunt cele mai sigure pentru începători și cele mai elegante pentru branding premium. Riscul principal este monotonia - adaugă texturi sau forme pentru variație vizuală.
-                      </p>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          </section>
-
-          <section className="mb-20">
-            <div className="text-center mb-12">
-              <h2 className="text-4xl font-bold text-white mb-4">Reguli Practice de Aplicat</h2>
-              <p className="text-xl text-white/80 w-full mx-auto">
-                Trei principii esențiale care te vor ajuta să creezi palete profesionale indiferent de proiect, bazate pe decenii de cercetare în psihologia culorii.
-              </p>
-            </div>
-
-            <div className="space-y-8">
-              {practicalRules.map((rule, index) => (
-                <div key={index} className="bg-white/5 backdrop-blur-sm rounded-2xl p-8 border border-white/10">
-                  <div className="grid lg:grid-cols-3 gap-8 items-center">
-                    <div className="lg:col-span-2">
-                      <div className="mb-4">
-                        <h3 className="text-2xl font-bold text-white mb-2">Regula {rule.rule}</h3>
-                        <p className="text-white/90 text-lg mb-4">{rule.description}</p>
-                        <p className="text-white text-lg leading-relaxed">{rule.explanation}</p>
-                      </div>
-                      <div className="bg-black/30 rounded-lg p-4">
-                        <p className="text-white/70 text-sm">
-                          <strong>Exemplu practic:</strong> {rule.example}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="text-center">
-                      <div className="bg-white/10 rounded-lg p-4">
-                        <p className="text-white/60 text-sm mb-3">Demonstrație vizuală:</p>
-                        {rule.visual}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-8 bg-purple-500/10 backdrop-blur-sm rounded-2xl p-6 border border-purple-500/30">
-              <h3 className="text-xl font-bold text-purple-300 mb-4">Aplicarea Practică a Regulilor</h3>
-              <p className="text-white/80 leading-relaxed mb-4">
-                Aceste reguli nu sunt restricții arbitrare, ci principii derivate din studierea modului în care ochiul și creierul procesează informația vizuală. Regula 60-30-10 reflectă proporțiile naturale din mediul înconjurător care ne par plăcute - cerul (dominantă), copacii (secundară) și florile (accent). Temperatura culorilor afectează direct percepția spațială și poate face ca o încăpere să pară mai mare sau mai mică, mai caldă sau mai rece.
-              </p>
-              <p className="text-white/80 leading-relaxed mb-4">
-                Contextul este poate cel mai important principiu pentru designul digital, unde culorile trebuie să funcționeze pe diferite tipuri de ecrane, în diverse condiții de iluminare și pentru utilizatori cu capacități vizuale diferite. O culoare care arată perfect pe monitorul tău calibrat poate fi complet nefolositoare pe un telefon în soare.
-              </p>
-              <p className="text-white/80 leading-relaxed">
-                În practica profesională, aceste reguli trebuie adaptate contextului specific. De exemplu, un site de lux poate folosi proporții mai echilibrate (70-20-10) pentru un aspect mai rafinat, în timp ce o aplicație pentru copii poate beneficia de accente mai pronunțate (50-30-20) pentru a menține interesul și energia.
-              </p>
-            </div>
-          </section>
-
-          <section className="mb-20">
-            <div className="text-center mb-12">
-              <h2 className="text-4xl font-bold text-white mb-4">Exemple și Aplicații Practice</h2>
-              <p className="text-xl text-white/80 w-full mx-auto">
-                Cum să aplici armonia cromatică în diferite contexte și industrii pentru rezultate măsurabile și impact maxim asupra comportamentului utilizatorilor.
-              </p>
-            </div>
-
-            <div className="grid lg:grid-cols-2 gap-8 mb-12">
-              <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-8 border border-white/10">
-                <h3 className="text-2xl font-semibold text-white mb-6">Marketing și Branding Strategic</h3>
-                
-                <div className="space-y-6">
-                  <div className="bg-red-500/20 rounded-lg p-4">
-                    <h4 className="text-red-300 font-semibold mb-2">Fast Food și Retail Energic</h4>
-                    <p className="text-white/80 text-sm leading-relaxed">Combinația roșu-galben stimulează apetitul și creează urgență psihologică prin activarea sistemului nervos simpatic. McDonald's, KFC și Burger King folosesc această paletă pentru a încuraja decizii rapide de cumpărare și a sugera energie și vitalitate. Studiile demonstrează că aceste culori pot reduce timpul de decizie cu până la 25%.</p>
-                  </div>
-                  
-                  <div className="bg-blue-500/20 rounded-lg p-4">
-                    <h4 className="text-blue-300 font-semibold mb-2">Tehnologie și Servicii Financiare</h4>
-                    <p className="text-white/80 text-sm leading-relaxed">Paletele monocromatice de albastru transmit încredere, stabilitate și profesionalism prin asocierea cu elemente naturale stabile ca cerul și oceanul. IBM, PayPal și Facebook folosesc variații de albastru pentru a inspira siguranță în domeniile unde încrederea este crucială. Cercetările arată că albastrele reduc cortizolul (hormonul stresului) cu 11%.</p>
-                  </div>
-                  
-                  <div className="bg-green-500/20 rounded-lg p-4">
-                    <h4 className="text-green-300 font-semibold mb-2">Eco-friendly și Sănătate</h4>
-                    <p className="text-white/80 text-sm leading-relaxed">Paletele analoge cu verde sugerează natură, sănătate și sustenabilitate prin mimarea culorilor din mediul natural. Whole Foods, Spotify și BP folosesc aceste combinații pentru a se asocia cu valorile de mediu și bunăstare. Verdele crește percepția de naturalețe cu 40% și transmite mesaje de creștere și prosperitate.</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-8 border border-white/10">
-                <h3 className="text-2xl font-semibold text-white mb-6">Design Digital și Experiența Utilizatorului</h3>
-                
-                <div className="space-y-6">
-                  <div className="bg-orange-500/20 rounded-lg p-4">
-                    <h4 className="text-orange-300 font-semibold mb-2">Call-to-Action și Optimizarea Conversiilor</h4>
-                    <p className="text-white/80 text-sm leading-relaxed">Portocaliul ca accent complementar pe fundaluri albastre sau neutre poate crește rata de click cu până la 32%. Este culoarea optimă pentru butoane de acțiune fără să fie agresivă ca roșul - transmite entuziasmul și încrederea în sine. Netflix a crescut abonamentele cu 14% doar prin schimbarea CTA-urilor din roșu în portocaliu.</p>
-                  </div>
-                  
-                  <div className="bg-purple-500/20 rounded-lg p-4">
-                    <h4 className="text-purple-300 font-semibold mb-2">Interfețe Aplicații și Productivitate</h4>
-                    <p className="text-white/80 text-sm leading-relaxed">Paletele monocromatice reduc oboseala vizuală cu 28% și îmbunătățesc accesibilitatea pentru utilizatorii cu deficiențe de vedere. Aplicațiile de productivitate folosesc aceste scheme pentru a permite focalizarea pe conținut, nu pe interfață. Slack a redus timpul de adaptare al utilizatorilor noi cu 35% prin simplificarea paletei.</p>
-                  </div>
-                  
-                  <div className="bg-cyan-500/20 rounded-lg p-4">
-                    <h4 className="text-cyan-300 font-semibold mb-2">E-commerce și Categorii de Produse</h4>
-                    <p className="text-white/80 text-sm leading-relaxed">Scheme triadice permit diferențierea clară a categoriilor de produse menținând coerența vizuală globală. Amazon și eBay folosesc aceste principii pentru navigare intuitivă - utilizatorii găsesc produsele cu 22% mai rapid când categoriile au coduri cromatice distincte dar armonioase.</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-8 border border-white/10 mb-8">
-              <h3 className="text-2xl font-semibold text-white mb-6">Studii de Caz din Industrie</h3>
-              
-              <div className="grid md:grid-cols-2 gap-6">
-                <div className="bg-gradient-to-r from-red-500/10 to-yellow-500/10 rounded-lg p-6">
-                  <h4 className="text-red-300 font-semibold mb-3">Coca-Cola vs Pepsi: Războiul Culorilor</h4>
-                  <p className="text-white/80 text-sm leading-relaxed mb-3">
-                    Coca-Cola a menținut roșul clasic timp de 130 de ani, creând o asociere neuropsihologică puternică. Pepsi a experimentat cu albastru pentru diferențiere, transmițând "cool" și modernitate. Rezultat: Coca-Cola domină piața globală cu 48% vs 20% Pepsi, parțial datorită consecvenței cromatice.
-                  </p>
-                  <div className="bg-black/30 rounded p-2 text-xs text-white/70">
-                    Impact: Recunoașterea instantanee a brandului Coca-Cola este de 94% global
-                  </div>
-                </div>
-                
-                <div className="bg-gradient-to-r from-blue-500/10 to-orange-500/10 rounded-lg p-6">
-                  <h4 className="text-blue-300 font-semibold mb-3">Spotify: Evoluția Paletei</h4>
-                  <p className="text-white/80 text-sm leading-relaxed mb-3">
-                    Spotify a trecut de la o paletă complexă la verde monochromatic cu accente complementare de roz. Schimbarea a crescut timpul petrecut în aplicație cu 18% și a redus rata de abandon cu 23%. Verdele transmite "play" și energia muzicii.
-                  </p>
-                  <div className="bg-black/30 rounded p-2 text-xs text-white/70">
-                    Impact: 15% creștere în subscripții premium după rebrandingul cromatic
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-gradient-to-r from-indigo-500/10 to-purple-500/10 backdrop-blur-sm rounded-2xl p-8 border border-white/10">
-              <h3 className="text-2xl font-semibold text-white mb-6">Instrumente și Resurse Profesionale</h3>
-              
-              <p className="text-white text-lg leading-relaxed mb-6">
-                Alegerea instrumentelor potrivite poate face diferența între o paletă amatoare și una profesională. Aceste platforme nu doar generează combinații, ci îți permit să testezi accesibilitatea, să exportezi în diferite formate și să colaborezi cu echipa în timp real.
-              </p>
-              
-              <div className="grid md:grid-cols-3 gap-6 mb-6">
-                <div className="bg-white/10 rounded-lg p-4">
-                  <h4 className="text-blue-300 font-semibold mb-2">Adobe Color</h4>
-                  <p className="text-white/80 text-sm leading-relaxed">Generează automat palete bazate pe reguli de armonie, permite încărcarea fotografiilor pentru extragerea culorilor și se sincronizează cu Creative Suite. Include simulare daltonism și export în CSS, ASE, ACO.</p>
-                </div>
-                <div className="bg-white/10 rounded-lg p-4">
-                  <h4 className="text-green-300 font-semibold mb-2">Coolors.co</h4>
-                  <p className="text-white/80 text-sm leading-relaxed">Generator rapid cu previzualizare în timp real, export în CSS, și funcții de colaborare. Perfect pentru iterații rapide și testarea variantelor. Include contrast checker și trending palettes din comunitate.</p>
-                </div>
-                <div className="bg-white/10 rounded-lg p-4">
-                  <h4 className="text-purple-300 font-semibold mb-2">Paletton</h4>
-                  <p className="text-white/80 text-sm leading-relaxed">Roată cromatică interactivă cu toate tipurile de armonii, simulare daltonism și previzualizare pe template-uri reale de site-uri. Include calculatoare de contrast WCAG și export în multiple formate.</p>
-                </div>
-              </div>
-
-              <div className="grid md:grid-cols-2 gap-6">
-                <div className="bg-black/30 rounded-lg p-4">
-                  <h4 className="text-yellow-300 font-semibold mb-2">Instrumente Avansate</h4>
-                  <ul className="text-white/80 text-sm space-y-1">
-                    <li>• Huey Pro - calibrare monitor pentru culori precise</li>
-                    <li>• Contrast - checker WCAG pentru accesibilitate</li>
-                    <li>• Figma plugins - integration directă în workflow</li>
-                    <li>• Colormind.io - AI pentru generare palete</li>
-                  </ul>
-                </div>
-                <div className="bg-black/30 rounded-lg p-4">
-                  <h4 className="text-orange-300 font-semibold mb-2">Sfaturi Profesionale</h4>
-                  <ul className="text-white/80 text-sm space-y-1">
-                    <li>• Testează paleta pe device-uri reale diferite</li>
-                    <li>• Validează cu utilizatori din target audience</li>
-                    <li>• Documentează justificările pentru fiecare culoare</li>
-                    <li>• Creează variantele pentru dark/light mode</li>
-                  </ul>
-                </div>
-              </div>
-              
-              <div className="mt-6 bg-red-500/10 rounded-lg p-4 border border-red-500/30">
-                <h4 className="text-red-300 font-semibold mb-2">Avertisment Important</h4>
-                <p className="text-white/80 text-sm leading-relaxed">
-                  Nu te baza doar pe instrumente automate - acestea sunt doar puncte de pornire. Culorile care arată perfect într-un generator pot să nu funcționeze pe site-ul sau aplicația finală. Întotdeauna validează cu utilizatori reali, pe dispozitive diferite și în condiții variate de iluminare. Contextul real este întotdeauna regele.
-                </p>
-              </div>
-            </div>
-          </section>
-
-          <section className="mb-20">
-            <div className="text-center mb-12">
-              <h2 className="text-4xl font-bold text-white mb-4">Psihologia Culorilor în Combinații</h2>
-              <p className="text-xl text-white/80 w-full mx-auto">
-                Cum afectează diferitele armonii cromatice comportamentul uman și deciziile la nivel subconștient.
-              </p>
-            </div>
-
-            <div className="grid lg:grid-cols-2 gap-8 mb-8">
-              <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-8 border border-white/10">
-                <h3 className="text-2xl font-semibold text-white mb-6">Efecte Neurologice Demonstrate</h3>
-                
-                <div className="space-y-4">
-                  <div className="bg-blue-500/20 rounded-lg p-4">
-                    <h4 className="text-blue-300 font-semibold mb-2">Culorile Reci vs Calde</h4>
-                    <p className="text-white/80 text-sm leading-relaxed">Culorile calde (roșu, portocaliu, galben) cresc ritmul cardiac cu 5-8% și stimulează cortexul frontal responsabil pentru decizii rapide. Culorile reci (albastru, verde, violet) reduc tensiunea arterială cu 2-4% și activează centrii responsabili pentru gândirea analitică.</p>
-                  </div>
-                  
-                  <div className="bg-green-500/20 rounded-lg p-4">
-                    <h4 className="text-green-300 font-semibold mb-2">Armoniile și Memoria</h4>
-                    <p className="text-white/80 text-sm leading-relaxed">Paletele armonioase îmbunătățesc reținerea informației cu 23% prin reducerea efortului cognitiv necesar procesării vizuale. Creierul "economisește energie" când nu trebuie să proceseze combinații care creează conflict visual.</p>
-                  </div>
-                  
-                  <div className="bg-purple-500/20 rounded-lg p-4">
-                    <h4 className="text-purple-300 font-semibold mb-2">Contrastul și Atenția</h4>
-                    <p className="text-white/80 text-sm leading-relaxed">Combinațiile complementare cu contrast moderat (nu maxim) mențin atenția cu 31% mai mult decât culorile similare, dar fără oboseala vizuală a contrastelor extreme. Sweet spot-ul este la 70% din contrastul maxim teoretic.</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-8 border border-white/10">
-                <h3 className="text-2xl font-semibold text-white mb-6">Aplicații în Diferite Domenii</h3>
-                
-                <div className="space-y-4">
-                  <div className="bg-red-500/20 rounded-lg p-4">
-                    <h4 className="text-red-300 font-semibold mb-2">Retail și E-commerce</h4>
-                    <p className="text-white/80 text-sm leading-relaxed">Combinațiile triadice echilibrate cresc timpul petrecut pe site cu 19% și valoarea coșului de cumpărături cu 12%. Utilizatorii percep o gamă mai largă de produse când categoriile sunt diferențiate cromatic armonios.</p>
-                  </div>
-                  
-                  <div className="bg-orange-500/20 rounded-lg p-4">
-                    <h4 className="text-orange-300 font-semibold mb-2">Aplicații Medicale</h4>
-                    <p className="text-white/80 text-sm leading-relaxed">Paletele analoge cu verde și albastru reduc anxietatea pacienților cu 18% în aplicațiile de sănătate. Aceste culori activează sistemul nervos parasimpatic, responsabil pentru relaxare și vindecare.</p>
-                  </div>
-                  
-                  <div className="bg-yellow-500/20 rounded-lg p-4">
-                    <h4 className="text-yellow-300 font-semibold mb-2">Educație și E-learning</h4>
-                    <p className="text-white/80 text-sm leading-relaxed">Combinațiile monocromatice cu accente complementare discrete îmbunătățesc concentrarea cu 26% și reținerea informației cu 15%. Evită suprastimularea vizuală care distrage de la conținutul educațional.</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-gradient-to-r from-pink-500/10 to-purple-500/10 backdrop-blur-sm rounded-2xl p-6 border border-white/10">
-              <h3 className="text-xl font-bold text-pink-300 mb-4">Cercetări Recente în Neuromarketing</h3>
-              <p className="text-white/80 leading-relaxed mb-4">
-                Studiile cu fMRI (imagistică prin rezonanță magnetică funcțională) arată că paletele armonioase activează centrii de recompensă din creier în primele 300 de milisecunde de expunere. Aceasta înseamnă că utilizatorii "hotărăsc" dacă le place un design înainte să îl proceseze conștient.
-              </p>
-              <p className="text-white/80 leading-relaxed mb-4">
-                Companiile care aplică consistent principiile armoniei cromatice în toate punctele de contact cu clienții (site, aplicație, packaging, publicitate) raportează o creștere medie de 31% în brand recall și 24% în loialitatea clienților pe termen lung.
-              </p>
-              <div className="grid md:grid-cols-3 gap-4 mt-4">
-                <div className="text-center bg-white/10 rounded p-3">
-                  <div className="text-2xl font-bold text-pink-400">300ms</div>
-                  <p className="text-white/70 text-sm">Timp de procesare emoțională</p>
-                </div>
-                <div className="text-center bg-white/10 rounded p-3">
-                  <div className="text-2xl font-bold text-purple-400">31%</div>
-                  <p className="text-white/70 text-sm">Creștere brand recall</p>
-                </div>
-                <div className="text-center bg-white/10 rounded p-3">
-                  <div className="text-2xl font-bold text-indigo-400">67%</div>
-                  <p className="text-white/70 text-sm">Utilizatori preferă design armonios</p>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <section className="text-center">
-            <div className="bg-gradient-to-r from-purple-500/10 via-pink-500/10 to-indigo-500/10 backdrop-blur-sm rounded-2xl p-8 border border-white/10">
-              <h3 className="text-3xl font-bold text-white mb-6">Armonia Cromatică - Știință Aplicată</h3>
-              <p className="text-white/80 leading-relaxed mb-6 w-full mx-auto text-lg">
-                Armonia cromatică nu este magie sau talent înnăscut - este o competență tehnică bazată pe principii științifice și psihologice validate prin decenii de cercetare. Cu aceste patru tipuri de combinații și cele trei reguli practice, ai instrumentele necesare pentru orice proiect profesional, de la identități vizuale simple la interfețe complexe de aplicații.
-              </p>
-              
-              <p className="text-white/80 leading-relaxed mb-6 w-full mx-auto">
-                Secretul nu este să memorezi toate combinațiile posibile, ci să înțelegi principiile fundamentale care stau la baza lor. Când știi de ce o anumită paletă funcționează - fie că activează anumite răspunsuri neurologice, respectă proporții matematice plăcute ochiului, sau se aliniază cu asocieri culturale pozitive - poți adapta și modifica culorile pentru orice context, menținând armonia de bază dar personalizând pentru nevoile specifice ale proiectului și ale audienței țintă.
-              </p>
-              
-              <p className="text-white/80 leading-relaxed mb-8 w-full mx-auto">
-                În era digitală, unde atenția utilizatorului este resursa cea mai prețioasă, armonia cromatică devine un avantaj competitiv real. Brandurile și produsele care înțeleg și aplică aceste principii nu doar că arată mai bine, ci performează mai bine - cu conversii mai mari, utilizatori mai angajați și loialitate mai puternică.
-              </p>
-              
-              <div className="grid md:grid-cols-4 gap-4 mb-8">
-                <div className="bg-white/10 rounded-lg p-4">
-                  <h4 className="text-lg font-semibold text-white mb-2">Complementare</h4>
-                  <p className="text-white/70 text-sm">Pentru contrast maxim și accente dramatice care captează atenția</p>
-                </div>
-                <div className="bg-white/10 rounded-lg p-4">
-                  <h4 className="text-lg font-semibold text-white mb-2">Analoge</h4>
-                  <p className="text-white/70 text-sm">Pentru armonie naturală și calm vizual care reduce stresul</p>
-                </div>
-                <div className="bg-white/10 rounded-lg p-4">
-                  <h4 className="text-lg font-semibold text-white mb-2">Triadice</h4>
-                  <p className="text-white/70 text-sm">Pentru echilibru dinamic și versatilitate în aplicații complexe</p>
-                </div>
-                <div className="bg-white/10 rounded-lg p-4">
-                  <h4 className="text-lg font-semibold text-white mb-2">Monocromatice</h4>
-                  <p className="text-white/70 text-sm">Pentru eleganță sofisticată și coerență premium</p>
-                </div>
-              </div>
-              
-              <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <button
-                  onClick={() => navigate('/teorie/design')}
-                  className="bg-gradient-to-r from-purple-500 to-indigo-500 text-white px-6 py-3 rounded-xl font-semibold hover:from-purple-600 hover:to-indigo-600 transition-all duration-300"
-                >
-                  Următorul: Culorile în Design
-                </button>
-                <button
-                  onClick={() => navigate('/palete')}
-                  className="bg-gradient-to-r from-pink-500 to-purple-500 text-white px-6 py-3 rounded-xl font-semibold hover:from-pink-600 hover:to-purple-600 transition-all duration-300"
-                >
-                  Practică: Creează Palete
-                </button>
-                <button
-                  onClick={() => navigate('/quiz')}
-                  className="bg-gradient-to-r from-green-500 to-teal-500 text-white px-6 py-3 rounded-xl font-semibold hover:from-green-600 hover:to-teal-600 transition-all duration-300"
-                >
-                  Quiz: Testează-ți Cunoștințele
-                </button>
-              </div>
-            </div>
-          </section>
+          <div
+            className="flex h-24 w-24 items-center justify-center rounded border border-white/40"
+            style={{ backgroundColor: '#ffffff' }}>
+            <div className="h-12 w-12 rounded" style={{ backgroundColor: '#E53935' }} />
+          </div>
         </div>
       </div>
-    </div>
+    ),
+  },
+
+  {
+    rule: 'Temperatura',
+    description: 'Combină culori calde cu culori reci.',
+    explanation:
+      'Roșul, portocaliul și galbenul se numesc culori calde, pentru că ne amintesc de foc și de soare. Albastrul, verdele și violetul se numesc culori reci, pentru că ne amintesc de apă și de gheață. De obicei, culorile calde par mai apropiate, iar cele reci par mai îndepărtate. Poți folosi o culoare caldă ca să arăți ce e important și culori reci pentru restul paginii.',
+    example: 'Fundal mov închis (rece), cu butoane portocalii (calde).',
+    visual: (
+      <div className="flex h-8 overflow-hidden rounded">
+        <div className="w-1/2" style={{ backgroundColor: '#22d3ee' }} />
+        <div className="w-1/2" style={{ backgroundColor: '#EE3D22' }} />
+      </div>
+    ),
+  },
+
+];
+
+const neutrals = [
+  {
+    name: 'Alb',
+    hex: '#FFFFFF',
+    text: 'Aduce lumină și spațiu liber. Pe un fundal închis, textul alb se citește ușor.',
+    example: 'Pe site, textul este alb pe fundal mov închis.',
+  },
+  {
+    name: 'Negru',
+    hex: '#000000',
+    text: 'Dă greutate și contrast. Pe un fundal deschis, textul negru se vede foarte clar.',
+    example: 'Fundalul paginii este un mov atât de închis, încât se comportă aproape ca negrul.',
+  },
+  {
+    name: 'Gri',
+    hex: '#808080',
+    text: 'Stă între alb și negru și nu atrage atenția. Este util pentru texte secundare și linii.',
+    example: 'Textele mai puțin importante de pe site sunt albe, dar mai estompate, deci par gri deschis.',
+  },
+];
+
+const Tint = ({ hex, children }) => <span style={{ color: hex }}>{children}</span>;
+
+// ---------- Componente (aceleași ca la pagina de psihologie) ----------
+const focus =
+  'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#22d3ee] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f0a1f]';
+
+// grile cu coloane separate prin linii
+const grid2 = 'grid divide-y divide-white/40 md:grid-cols-2 md:divide-x md:divide-y-0';
+const grid3 = 'grid divide-y divide-white/40 md:grid-cols-3 md:divide-x md:divide-y-0';
+
+const Btn = ({ onClick, variant = 'outline', children, disabled = false }) => {
+  const styles = {
+    outline: 'rounded-lg border border-[#22d3ee]/60 px-3 py-1.5 text-[#22d3ee] md:px-4 md:py-2',
+    selected: 'rounded-lg border border-[#22d3ee] bg-[#22d3ee] px-3 py-1.5 text-[#0f0a1f] md:px-4 md:py-2',
+    solid: 'rounded-xl bg-[#EE3D22] px-4 py-2 text-white shadow-lg md:px-6 md:py-3',
+  };
+  return (
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      className={`text-sm font-semibold md:text-base ${styles[variant]} ${focus}`}>
+      {children}
+    </button>
   );
 };
 
-export default ColorHarmonyPresentation;
+const Dot = ({ hex, size = 32, className = '' }) => (
+  <span
+    className={`inline-block shrink-0 rounded-full ${className}`}
+    style={{ backgroundColor: hex, width: size, height: size }}
+  />
+);
+
+// punct de listă, cu strălucire în culoarea lui
+const Bullet = ({ color }) => (
+  <span
+    className="mt-1.5 h-2 w-2 shrink-0 rounded-full lg:mt-2.5"
+    style={{ backgroundColor: color, boxShadow: `0 0 8px ${color}` }}
+  />
+);
+
+const Gold = ({ children }) => <strong className="font-semibold text-white">{children}</strong>;
+
+// titlu de secțiune = magenta (intro este opțional)
+const Section = ({ id, title, intro, children }) => (
+  <section id={id} className="mb-16 md:mb-24 lg:mb-32">
+    <div className="mx-auto my-[4%]">
+      <h2 className="mb-4 text-base font-bold text-[#EE22D3] md:text-xl lg:mb-6 lg:text-2xl">{title}</h2>
+      {intro && <p className="text-sm leading-relaxed text-white md:text-base lg:text-xl">{intro}</p>}
+    </div>
+    {children}
+  </section>
+);
+
+// text de paragraf
+const Txt = ({ children, className = '' }) => (
+  <p className={`text-sm leading-relaxed text-white/90 md:text-base lg:text-lg ${className}`}>{children}</p>
+);
+
+// etichetă mică
+const Label = ({ children }) => <p className="mb-1 text-sm font-semibold text-[#EE3D22]">{children}</p>;
+
+// coloană (narrow = pentru grilele cu 3-4 coloane)
+const Col = ({ children, narrow = false }) => (
+  <div className={narrow ? 'px-2 py-6 md:px-6 lg:px-8 lg:py-4' : 'px-2 py-6 md:px-8 md:py-4 lg:px-14'}>{children}</div>
+);
+
+const ColTitle = ({ children }) => (
+  <h3 className="mb-4 text-lg font-bold text-[#22d3ee] md:text-xl lg:text-2xl">{children}</h3>
+);
+
+const BulletList = ({ items }) => (
+  <ul className="space-y-3 text-sm text-white/80 md:text-base lg:text-lg">
+    {items.map((item, i) => (
+      <li key={i} className="flex items-start gap-3 lg:gap-4">
+        <Bullet color={['#EE3D22', '#22d3ee', '#EE22D3'][i % 3]} />
+        <span>{item}</span>
+      </li>
+    ))}
+  </ul>
+);
+
+// ---------- Pagina ----------
+export default function ColorHarmonyPage() {
+    const [base, setBase] = useState(0);
+  const [harmony, setHarmony] = useState('complementary');
+  const active = wheelHarmonies.find((h) => h.id === harmony);
+  const picks = active.picks(base);
+  const navigate = useNavigate();
+  const goTo = (path) => {
+  window.scrollTo(0, 0);
+  navigate(path);
+};
+
+
+  // poziția unei culori pe roată (i = 0..11, începând de sus)
+  const pos = (i) => {
+    const a = ((i * 30 - 90) * Math.PI) / 180;
+    return { x: 150 + 110 * Math.cos(a), y: 150 + 110 * Math.sin(a) };
+  };
+
+  return (
+    <div className="relative mx-auto min-h-screen w-[95%] overflow-hidden bg-[#0f0a1f]">
+      <div className="relative z-10 px-2 md:px-4">
+        {/* Antet */}
+        <header className="mx-auto w-full px-2 pb-12 pt-12 text-center md:px-4 md:pb-16 md:pt-16 lg:pb-24 lg:pt-24">
+          <div className="mb-8 text-left md:mb-12">
+            <Btn onClick={() => goTo('/teorie')}>Înapoi la Teorie</Btn>
+          </div>
+          <h1 className="mb-6 text-2xl font-bold text-[#EE22D3] md:mb-8 md:text-3xl lg:text-4xl">Armonia Cromatică</h1>
+          <p className="ml-0 text-left text-sm leading-relaxed text-albastru-deschis md:ml-[5%] md:text-base lg:ml-[10%] lg:text-xl">
+            Învață cum să alegi și să dozezi culorile, ca să faci designuri echilibrate și plăcute ochiului.
+          </p>
+        </header>
+
+        <main className="mx-auto pb-12 md:pb-16 lg:pb-24">
+          {/* De ce contează */}
+          <Section
+            id="why"
+            title="De ce contează armonia cromatică?"
+            intro={
+              <>
+                O paletă armonioasă face un design mai plăcut de privit și mai ușor de înțeles. Culorile se potrivesc
+                între ele, așa că ochiul vede imediat ce e important și nu obosește.
+              </>
+            }>
+            <div className={grid2}>
+              <Col>
+                <ColTitle>Ce face o paletă bună</ColTitle>
+                <BulletList
+                  items={[
+                    'Creează echilibru vizual.',
+                    'Ghidează ochiul spre ce e important.',
+                    'Transmite un ton fără cuvinte.',
+                    'Face diferența între un design îngrijit și unul haotic.',
+                  ]}
+                />
+              </Col>
+              <Col>
+                <ColTitle>Ce spune un studiu</ColTitle>
+                <Txt className="mb-4">
+                  Armonia contează, dar gusturile diferă. În experimentul lui Schloss și Palmer (2011), combinațiile
+                  armonioase au fost, în medie, și cele preferate, însă de la om la om legătura dintre armonie și
+                  preferință varia mult. De aceea nu există o combinație „magică".
+                </Txt>
+                <Txt>
+                  <Gold>Armonia ajută, dar nu înlocuiește contrastul:</Gold> textul și butoanele trebuie să se citească
+                  ușor, oricât de frumoasă ar fi paleta.
+                </Txt>
+              </Col>
+            </div>
+          </Section>
+
+                    {/* Roata cromatică */}
+          <Section
+            id="wheel"
+            title="Roata cromatică"
+            intro={
+              <>
+                Roata așază culorile în cerc, în ordinea nuanțelor: de la roșu, prin galben, verde și albastru, înapoi
+                la roșu. Aici sunt 12 culori, la câte 30° una de alta. Ca să alegi o armonie, te uiți la distanța dintre
+                culori: două culori opuse sunt complementare, trei culori vecine sunt analoge, iar trei culori la
+                distanță egală sunt triadice. Monocromaticele folosesc o singură nuanță, deci un singur punct pe roată,
+                iar variația vine din cât de închisă sau deschisă e culoarea. Albul, negrul și grisul nu apar pe roată.
+                Apasă pe o culoare de pe roată, apoi alege un tip de armonie ca să vezi cum se formează în jurul ei.
+              </>
+            }>
+              <p className="text-lg my-[-1%] text-[#22d3ee]">Selectează o culoare:</p>
+            <div className={grid2}>
+              
+              <Col>
+                <svg
+                  viewBox="0 0 300 300"
+                  role="group"
+                  aria-label="Roata cromatică. Alege o culoare."
+                  className="mx-auto w-full max-w-[320px]">
+                  {active.link && (
+                    <polygon
+                      points={picks.map((i) => `${pos(i).x},${pos(i).y}`).join(' ')}
+                      fill="none"
+                      stroke="#fff"
+                      strokeOpacity="0.6"
+                      strokeWidth="2"
+                    />
+                  )}
+                  {Array.from({ length: 12 }, (_, i) => {
+                    const { x, y } = pos(i);
+                    const on = picks.includes(i);
+                    return (
+                      <g
+                        key={i}
+                        role="button"
+                        tabIndex={0}
+                        aria-label={hueNames[i]}
+                        aria-pressed={i === base}
+                        onClick={() => setBase(i)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            setBase(i);
+                          }
+                        }}
+                        className="cursor-pointer focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#22d3ee]">
+                        {i === base && (
+                          <circle cx={x} cy={y} r="29" fill="none" stroke="#22d3ee" strokeWidth="2" />
+                        )}
+                        <circle
+                          cx={x}
+                          cy={y}
+                          r={on ? 24 : 22}
+                          fill={wheelColor(i * 30)}
+                          fillOpacity={on ? 1 : 0.25}
+                          stroke="#fff"
+                          strokeOpacity={on ? 1 : 0.2}
+                          strokeWidth={on ? 3 : 1}
+                        />
+                      </g>
+                    );
+                  })}
+                </svg>
+                <p className="mt-4 text-xs leading-relaxed text-white/80 md:text-sm">
+                  Aceasta este roata digitală, folosită pentru ecrane. Pe roata clasică a pictorilor, perechile
+                  complementare pot fi altele, de exemplu roșu și verde.
+                </p>
+              </Col>
+              <Col>
+                <div className="mb-6 flex items-center gap-3">
+                  <Dot hex={wheelColor(base * 30)} size={28} className="border border-white/30" />
+                  <p className="text-sm text-white/80 md:text-base">
+                    Culoarea aleasă: <Gold>{hueNames[base]}</Gold>
+                  </p>
+                </div>
+
+                <div role="group" aria-label="Tipul de armonie" className="mb-6 border-t border-white/40">
+                  {wheelHarmonies.map((h) => {
+                    const on = h.id === harmony;
+                    return (
+                      <button
+                        key={h.id}
+                        onClick={() => setHarmony(h.id)}
+                        aria-pressed={on}
+                        className={`flex w-full items-center justify-between gap-4 border-b border-white/40 py-3 text-left ${focus}`}>
+                        <span className={`text-sm font-semibold md:text-base ${on ? 'text-[#22d3ee]' : 'text-white/80'}`}>
+                          {h.name}
+                        </span>
+                        <span className="flex gap-2">
+                          {harmonyColors(h, base).map((c, k) => (
+                            <Dot key={k} hex={c} size={on ? 28 : 22} className="border border-white/30" />
+                          ))}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                    
+              </Col>
+            </div>
+          </Section>
+
+          {/* Reguli practice */}
+          <Section
+            id="rules"
+            title="Reguli practice de aplicat"
+            intro={
+              <>
+                Trei reguli te ajută să construiești o paletă: cât din fiecare culoare folosești, ce temperatură are și
+                cum arată pe fundalul ales. Sunt ghiduri, nu legi, așa că verifică mereu paleta în contextul în care o
+                folosești.
+              </>
+            }>
+            <div className={grid3}>
+              {practicalRules.map((r) => (
+                <Col key={r.rule} narrow>
+                  <ColTitle>Regula {r.rule}</ColTitle>
+                  <p className="mb-3 text-sm font-semibold text-white md:text-base">{r.description}</p>
+                  <p className="mb-4 text-sm text-white/80 md:text-base">{r.explanation}</p>
+                  <div className="mb-4 rounded-lg border border-white/40 p-4">{r.visual}</div>
+                  <Label>Exemplu</Label>
+                  <p className="text-sm text-white/80 md:text-base">{r.example}</p>
+                </Col>
+              ))}
+            </div>
+          </Section>
+
+          {/* Culori neutre */}
+          <Section
+            id="neutrals"
+            title="Culorile neutre"
+            intro={
+              <>
+                Albul, negrul și grisul sunt culori neutre: nu au o nuanță, de aceea nu apar pe roata cromatică. Se
+                potrivesc ușor cu orice culoare, pentru că nu adaugă o nuanță în plus.
+              </>
+            }>
+            <div className={grid3}>
+              {neutrals.map((n) => (
+                <Col key={n.name} narrow>
+                  <div className="mb-4 flex items-center gap-4">
+                    <Dot hex={n.hex} size={40} className={n.name === 'Negru' ? 'border border-white/40' : ''} />
+                    <h3 className="text-xl font-bold text-[#22d3ee] md:text-2xl">{n.name}</h3>
+                  </div>
+                  <p className="mb-4 text-sm text-white/80 md:text-base">{n.text}</p>
+                  <Label>Pe site</Label>
+                  <p className="text-sm text-white/80 md:text-base">{n.example}</p>
+                </Col>
+              ))}
+            </div>
+            <p className="mt-8 border-t border-gray-700 pt-6 text-xs leading-relaxed text-white/80 md:text-sm">
+              <span className="font-semibold text-[#EE3D22]">Atenție: </span>
+              și neutrele par puțin diferite lângă alte culori. Același gri poate părea mai albăstrui lângă portocaliu.
+            </p>
+          </Section>
+
+          {/* Armonia în practică */}
+          <Section
+            id="apps"
+            title="Armonia în practică"
+            intro={
+              <>
+                                Armonia cromatică apare în multe lucruri din jurul nostru, de la sigle și costume până la peisaje. Mai
+                jos vezi ce înseamnă fiecare tip de armonie  cu exemple.
+              </>
+            }>
+            <div className={grid2}>
+              <Col>
+                <ColTitle>Armonii în lumea reală</ColTitle>
+                <BulletList
+                  items={[
+                    <><Gold>Complementare:</Gold> două culori opuse pe roata cromatică. Dau un contrast puternic. Exemplu: echipa Los Angeles Lakers, cu <Tint hex="#8E24AA">mov</Tint> și <Tint hex="#FDD835">auriu</Tint>.</>,
+                    <><Gold>Analoge:</Gold> culori vecine pe roata cromatică. Par calme și se potrivesc ușor. Exemplu: un apus de soare, cu <Tint hex="#E53935">roșu</Tint>, <Tint hex="#FB8C00">portocaliu</Tint> și <Tint hex="#FDD835">galben</Tint>.</>,
+                    <><Gold>Triadice:</Gold> trei culori așezate la distanță egală pe roată, ca vârfurile unui triunghi. Exemplu: costumul lui Superman, cu <Tint hex="#E53935">roșu</Tint>, <Tint hex="#1E88E5">albastru</Tint> și <Tint hex="#FDD835">galben</Tint>.</>,
+                    <><Gold>Monocromatice:</Gold> o singură culoare, în nuanțe mai închise și mai deschise. Exemplu: sigla PayPal, în două nuanțe de <Tint hex="#1E88E5">albastru</Tint>.</>,
+                  ]}
+                />
+              </Col>
+              <Col>
+                <ColTitle>Paleta acestui site</ColTitle>
+                <div className="mb-4 flex gap-3">
+                  <Dot hex="#0f0a1f" size={32} className="border border-white/40" />
+                  <Dot hex="#22d3ee" size={32} />
+                  <Dot hex="#EE3D22" size={32} />
+                  <Dot hex="#EE22D3" size={32} />
+                </div>
+                <Txt className="mb-4">
+                  Paleta pornește de la o pereche complementară: <Tint hex="#22d3ee">cyan</Tint> și{' '}
+                  <Tint hex="#EE3D22">portocaliu-roșiatic</Tint>, aproape opuse pe roata cromatică. Fundalul mov foarte
+                  închis ocupă cea mai mare parte a paginii, iar textul este alb.
+                </Txt>
+                <Txt>
+                  Fiecare culoare are un rol: <Tint hex="#EE22D3">magenta</Tint> pentru titluri,{' '}
+                  <Tint hex="#22d3ee">cyan</Tint> pentru subtitluri,{' '}
+                  <Tint hex="#EE3D22">portocaliu-roșiatic</Tint> pentru etichete și exemple.
+                </Txt>
+              </Col>
+            </div>
+          </Section>
+
+          {/* Recapitulare */}
+          <section className="my-[4%] text-left">
+            <h2 className="mb-4 text-base font-bold text-[#EE22D3] md:text-xl lg:mb-6 lg:text-2xl">Recapitulare</h2>
+            <div className="mb-10">
+              <p className="text-sm leading-relaxed text-white md:text-base lg:text-xl">
+                Armonia cromatică se învață. Complementarele dau contrast, analogele dau calm, triadicele dau energie
+                echilibrată, iar monocromaticele dau eleganță. Pornește de la o culoare dominantă, adaugă un accent și
+                verifică mereu rezultatul în contextul real.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-4">
+              <Btn variant="solid" onClick={() => goTo('/teorie/design')}>
+                Următorul: Culorile în Design
+              </Btn>
+              <Btn onClick={() => goTo('/palete')}>Practică: Creează Palete</Btn>
+              <Btn onClick={() => goTo('/quiz')}>Quiz: Testează-ți Cunoștințele</Btn>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+  );
+}

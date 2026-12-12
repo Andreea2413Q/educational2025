@@ -62,6 +62,12 @@ const SubHeading = ({ children }) => (
 const FundamentalsPage = () => {
   const navigate = useNavigate();
 
+  // derulează pagina în sus și apoi merge la pagina nouă, ca să nu rămână poziția de jos
+  const goTo = (path) => {
+    window.scrollTo(0, 0);
+    navigate(path);
+  };
+
   return (
     <div className="relative mx-auto min-h-screen w-[95%] overflow-hidden bg-[#0f0a1f]">
       <div className="relative z-10 px-4">
@@ -69,7 +75,7 @@ const FundamentalsPage = () => {
         <header className="mx-auto w-full px-4 pb-24 pt-24 text-center">
           <div className="mb-12 text-left">
             <button
-              onClick={() => navigate('/teorie')}
+              onClick={() => goTo('/teorie')}
               className="rounded-lg border border-[#22d3ee]/60 px-4 py-2 text-[#22d3ee] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#22d3ee] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f0a1f]">
               Înapoi la Teorie
             </button>
@@ -528,12 +534,12 @@ const FundamentalsPage = () => {
             </p>
             <div className="flex flex-col gap-6 sm:flex-row">
               <button
-                onClick={() => navigate('/teorie/contrast')}
+                onClick={() => goTo('/teorie/contrast')}
                 className="rounded-xl bg-[#EE3D22] px-6 py-3 font-semibold text-white shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#22d3ee] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f0a1f]">
                 Următoarea lecție: Contrast și lizibilitate
               </button>
               <button
-                onClick={() => navigate('/quiz')}
+                onClick={() => goTo('/quiz')}
                 className="rounded-xl border-2 border-[#22d3ee] bg-[#22d3ee]/10 px-6 py-3 font-semibold text-[#22d3ee] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#22d3ee] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f0a1f]">
                 Testează: Quiz Fundamentale
               </button>

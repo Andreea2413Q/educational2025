@@ -1,729 +1,435 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 
-const VisualPerceptionPage = () => {
-  const [activeSection, setActiveSection] = useState('intro');
-  const [showHelp, setShowHelp] = useState(false);
-  const [activeDemo, setActiveDemo] = useState(null);
+// Roluri: titluri = magenta (#EE22D3) | subtitluri = cyan (#22d3ee) | evidențieri = auriu (#EE3D22) | fundal = #0f0a1f
 
-  const navigate = useNavigate()
+// ---------- Date ----------
+const intro = [
+  'Vederea în culori este una dintre cele mai complexe și fascinante funcții ale sistemului nervos uman. În fiecare secundă, ochiul tău procesează milioane de fotoni (un foton este o particulă de lumină atât de mică încât nu o poți vedea, iar lumina unui bec este făcută din miliarde de astfel de particule), transformându-i în informații precise despre lumea înconjurătoare. Acest proces, care pare atât de natural și eficient, implică de fapt o cascadă incredibil de sofisticată de reacții biochimice și procesări neuronale.',
+  'Culorile nu există în realitate, ele sunt construcții ale creierului nostru. Ceea ce numim "roșu" este de fapt interpretarea creierului pentru anumite lungimi de undă ale luminii (aproximativ 620-750nm). Lungimea de undă arată cât de lungă este o „undă” de lumină, la fel ca valurile mării: unele sunt mai scurte, altele mai lungi. Ea se măsoară în nanometri (nm), iar un nanometru este de un milion de ori mai mic decât un milimetru. Fiecare culoare are propria lungime de undă: violetul are unde scurte, iar roșul unde lungi. Ochiul uman poate distinge peste 10 milioane de nuanțe diferite, o performanță care depășește cu mult capacitățile oricărui instrument creat de om. Această sensibilitate extraordinară ne permite să navigăm prin lume, să identificăm hrana, să recunoaștem emoțiile și să apreciem frumusețea.',
+  'Dar sistemul vizual nu este doar un receptor pasiv, el interpretează, ajustează și uneori ne "înșeală" prin iluziile optice. Înțelegerea acestor mecanisme nu este doar o curiozitate științifică, ci o cunoaștere practică esențială pentru designeri, artiști, marketeri și oricine dorește să comunice eficient prin mijloace vizuale.',
+];
 
-  useEffect(() => {
-    const handleScroll = () => {
-      const sections = ['intro', 'anatomy', 'process', 'illusions', 'applications'];
-      const scrollPosition = window.scrollY + 200;
+const performance = ['Detectează diferențe de 1nm în lungimea de undă', 'Procesează informația în doar 13 milisecunde', 'Se adaptează la 10 miliarde de niveluri de luminozitate', 'Menține constanța culorii în condiții variabile'];
 
-      sections.forEach(section => {
-        const element = document.getElementById(section);
-        if (element) {
-          const offsetTop = element.offsetTop;
-          const offsetBottom = offsetTop + element.offsetHeight;
-          
-          if (scrollPosition >= offsetTop && scrollPosition < offsetBottom) {
-            setActiveSection(section);
-          }
-        }
-      });
-    };
+const stats = [
+  ['3 tipuri', 'de conuri pentru vederea în culori (conurile sunt celule mici din ochi, în formă de con, care simt culorile)'],
+  ['10M+', 'culori distincte pe care le poate percepe ochiul'],
+  ['380-700nm', 'intervalul lungimilor de undă ale luminii pe care o vedem, de la violet la roșu'],
+];
 
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+// [parte, funcția generală, rolul în percepția culorilor, detalii științifice]
+const eyeAnatomy = [
+  ['Cornea', 'Este „geamul” transparent din fața ochiului și prima lentilă prin care trece lumina.', 'Strânge lumina și o îndreaptă spre interior, ca să vezi clar culorile.', 'Nu are vase de sânge, ca să rămână complet transparentă, și face cea mai mare parte din strânsul luminii.'],
+  ['Retina', 'Este „ecranul” din spatele ochiului, pe care se formează imaginea, ca pe pânza de la cinema.', 'Are celule speciale (conuri și bastonașe) care transformă lumina în semnale trimise la creier.', 'Conține peste 120 de milioane de bastonașe și aproximativ 6 milioane de conuri.'],
+  ['Conuri', 'Sunt celule mici din retină, în formă de con, care simt culorile.', 'Sunt de trei feluri: unele reacționează mai ales la albastru, altele la verde, altele la roșu. Creierul le combină și vezi toate celelalte culori.', 'Funcționează bine când e lumină multă. Cele mai multe sunt în fovea, punctul din mijlocul retinei unde vedem cel mai clar.'],
+  ['Bastonașe', 'Sunt celule mici, în formă de bețișor, care te ajută să vezi când e întuneric.', 'Nu văd culori, de aceea seara lucrurile par gri.', 'Sunt de aproximativ 500 de ori mai sensibile la lumină decât conurile, dar văd doar în nuanțe de gri.'],
+  ['Iris', 'Este partea colorată a ochiului, care face pupila (punctul negru din mijloc) mai mare sau mai mică.', 'Lasă să intre cât trebuie de multă lumină: dacă e prea puțină, culorile se văd șterse, iar dacă e prea multă, te deranjează.', 'La lumină puternică pupila se micșorează (aproximativ 2mm), iar în întuneric se mărește (aproximativ 8mm).'],
+  ['Cristalinul', 'Este a doua lentilă, în spatele pupilei, care își schimbă forma ca să vezi clar și aproape, și departe.', 'Face imaginea clară pe retină, ca să nu se vadă culorile și detaliile încețoșate.', 'Cu vârsta devine puțin mai galben, așa că albastrul și violetul se văd mai slab.'],
+];
 
-  const scrollToSection = (sectionId) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+const cones = [
+  ['S', 'Conuri S (Short)', 'Sensibile la albastru-violet', '420nm | ~2% din conuri', '#3B82F6'],
+  ['M', 'Conuri M (Medium)', 'Sensibile la verde', '530nm | ~32% din conuri', '#22C55E'],
+  ['L', 'Conuri L (Long)', 'Sensibile la roșu', '560nm | ~64% din conuri', '#EF4444'],
+];
+
+const gray = <div className="aspect-square w-1/2 bg-gray-400" />;
+const redBox = <div className="aspect-square w-full bg-red-500" />;
+
+const opticalIllusions = [
+  {
+    name: 'Contrastul simultan',
+    description: 'Aceeași culoare pare diferită pe fundaluri diferite.',
+    mechanism: 'Ochiul compară mereu o culoare cu cele din jurul ei. Lângă roșu, griul pare puțin verzui, iar lângă albastru pare puțin gălbui. Așa vedem mai ușor unde se termină un obiect și unde începe altul, dar griul ni se pare că își schimbă culoarea.',
+    explanation: 'Pătratele gri sunt identice, dar par diferite din cauza contrastului cu fundalul.',
+    demo: (
+      <div className="grid grid-cols-2 gap-4">
+        <div className="flex aspect-square items-center justify-center bg-red-600">{gray}</div>
+        <div className="flex aspect-square items-center justify-center bg-blue-600">{gray}</div>
+      </div>
+    ),
+  },
+  {
+    name: 'Adaptarea cromatică',
+    description: 'Ochiul se adaptează la dominanta de culoare.',
+    mechanism: 'După expunerea prelungită la o culoare, sensibilitatea la acea culoare scade temporar.',
+    explanation: 'După ce privești verdele, vei vedea o imagine reziduală (afterimage) roșiatică pe fundalul alb.',
+    demo: (
+      <div className="grid grid-cols-2 gap-4 text-center text-base">
+        <div>
+          <div className="aspect-square w-full bg-green-500" />
+          <p className="mt-2 font-bold text-white">Privește 30s</p>
+        </div>
+        <div>
+          <div className="aspect-square w-full bg-white" />
+          <p className="mt-2 font-bold text-white">Apoi aici</p>
+        </div>
+      </div>
+    ),
+  },
+  {
+    name: 'Iluzia Bezold',
+    description: 'Liniile subțiri schimbă percepția culorii de bază.',
+    mechanism: 'Creierul face o medie a culorilor din zonele mici, modificând percepția generală.',
+    explanation: 'Același roșu pare diferit cu linii albe vs. negre datorită efectului de medie optică.',
+    demo: (
+      <div className="flex gap-4">
+        {['border-white opacity-50', 'border-black opacity-30'].map((lines) => (
+          <div key={lines} className="relative aspect-square flex-1 bg-red-500">
+            <div className="absolute inset-0 flex flex-col">
+              {[...Array(8)].map((_, i) => (
+                <div key={i} className={`flex-1 border-b-4 ${lines}`} />
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    ),
+  },
+  {
+    name: 'Constanța culorii',
+    description: 'Percepem aceeași culoare în condiții diferite de lumină.',
+    mechanism: 'Creierul compensează automat pentru temperatura de culoare a luminii ambientale.',
+    explanation: 'Roșul pare constant deși lumina ambientală modifică lungimile de undă reflectate.',
+    demo: (
+      <div className="grid grid-cols-3 gap-3 text-center text-sm text-gray-800">
+        {[['bg-yellow-200', 'Lumină caldă'], ['bg-white', 'Lumină neutră'], ['bg-blue-100', 'Lumină rece']].map(([bg, label]) => (
+          <div key={label} className={`flex flex-col items-center gap-2 p-3 ${bg}`}>
+            {redBox}
+            {label}
+          </div>
+        ))}
+      </div>
+    ),
+  },
+];
+
+const avantaje = ['Detectarea rapidă a marginilor și mișcării (pentru supraviețuire)', 'Compensarea automată pentru condițiile de lumină variabile', 'Economisirea energiei prin procesarea eficientă', 'Îmbunătățirea contrastului pentru recunoașterea obiectelor'];
+const limitari = ['Sistemul vizual nu a evoluat pentru ecrane și lumină artificială', 'Confuzia între stimuli artificiali și naturali', 'Oboseala vizuală în medii digitale', 'Interpretarea greșită a culorilor pe dispozitive'];
+
+const practicalApplications = [
+  {
+    field: 'Design UI/UX',
+    summary: 'În design UI/UX, contrastul simultan face ca butoanele să iasă în evidență pe fundalul paginii. Combinațiile care creează vibrații optice, cum este roșul pur pe verde pur, sunt evitate, pentru că obosesc ochii. Designurile se testează în diferite condiții de lumină, iar interfețele folosite mult timp țin cont de adaptarea cromatică, adică de felul în care ochiul se obișnuiește cu o culoare.',
+    example: 'Instagram folosește fundaluri neutre pentru a face fotografiile să pară mai vibrante prin contrast.',
+    science: 'Contrastul simultan face ca fundalul gri să intensifice culorile din poze prin mecanismul opponent-color.',
+  },
+  {
+    field: 'Artă și ilustrație',
+    summary: 'În artă și ilustrație, contrastul simultan creează efecte dramatice, iar temperatura culorii dă atmosfera scenei: tonurile calde sugerează căldură, cele reci sugerează răceală. Culorile complementare produc o vibrație optică controlată, iar constanța culorii face scenele să pară realiste.',
+    example: 'Pictorul Georges Seurat a creat tabloul „O duminică după-amiază pe insula Grande Jatte" din mii de puncte mici de culoare pură, puse unul lângă altul. De aproape vezi doar puncte, dar de la distanță ochiul le unește într-o imagine întreagă.',
+    science: 'Tehnica se numește pointillism (de la „point", adică „punct"). Pictorul nu amestecă vopselele pe paletă, ci pune pe pânză puncte mici de culori pure, unul lângă altul. De exemplu, puncte albastre și galbene, puse foarte aproape, par verzi când te uiți de la distanță. Asta se întâmplă pentru că punctele sunt prea mici ca să le vezi separat, iar ochiul și creierul tău le amestecă singure. Se numește fuziune optică. Culorile obținute așa par mai strălucitoare decât cele amestecate pe paletă. Același principiu îl folosesc și ecranele: telefonul tău e făcut din puncte minuscule roșii, verzi și albastre, pe care creierul le vede ca o imagine completă.',
+  },
+  {
+    field: 'Iluminat și arhitectură',
+    summary: 'În iluminat și arhitectură, temperatura de culoare a luminii se alege pentru confortul vizual, iar iluminatul schimbă felul în care percepem un spațiu. Se evită flickerul, adică pâlpâirea luminii, care obosește sistemul vizual, iar lumina se adaptează la ritmurile circadiene, adică la ciclul de somn și veghe al corpului.',
+    example: 'Spitalele folosesc lumina albastră dimineața și caldă seara pentru a regla somnul pacienților.',
+    science: 'În ochii tăi există niște celule speciale care nu te ajută să vezi imaginile, ci doar să știi cât de multă lumină albastră este afară. Lumina albastră seamănă cu lumina de la prânz, așa că ele spun creierului: „E ziuă, fii treaz!". Seara, când lumina albastră dispare, creierul produce melatonina, o substanță care te face somnoros. De aceea, dacă stai seara mult la telefon, care are lumină albastră, adormi mai greu.',
+  },
+  {
+    field: 'Marketing și publicitate',
+    summary: 'În marketing și publicitate, culorile calde atrag rapid atenția, iar constanța culorii păstrează brandul recunoscut oriunde apare. Se țin cont de asocierile culturale ale culorilor, iar vizibilitatea se testează în diferite medii.',
+    example: 'Coca-Cola folosește roșu pentru că este o culoare care atrage atenția și se reține ușor.',
+    science: 'Roșul este culoarea la care creierul nostru reacționează cel mai repede. Gândește-te la semnele de oprire, la stopurile mașinilor sau la butoanele de alarmă: toate sunt roșii, pentru că roșul ne spune „fii atent!". Când vezi mult roșu, corpul tău se poate pregăti puțin, ca atunci când te grăbești, iar inima bate un pic mai repede. Marketerii folosesc acest efect ca să te facă să observi un produs sau o reducere.',
+  },
+];
+
+// ---------- Componente (aceleași ca la simbolistica) ----------
+const focus =
+  'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#22d3ee] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f0a1f]';
+
+// 1 coloană (telefon), 2 (sm), 3 (lg), 4 (xl)
+const grid = 'grid grid-cols-1 gap-x-0 gap-y-16 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4';
+const grid2c = 'grid grid-cols-1 gap-x-0 gap-y-16 sm:grid-cols-2';
+const grid3c = 'grid grid-cols-1 gap-x-0 gap-y-16 sm:grid-cols-2 lg:grid-cols-3';
+const grid3 = 'grid grid-cols-1 gap-y-12 sm:grid-cols-3 sm:divide-x sm:divide-white/40';
+
+const colLines =
+  'border-t sm:border-t-0 sm:max-lg:border-r sm:max-lg:[&:nth-child(2n)]:border-r-0 lg:max-xl:border-r lg:max-xl:[&:nth-child(3n)]:border-r-0 xl:border-r xl:[&:nth-child(4n)]:border-r-0 last:!border-r-0';
+
+const colLines2 =
+  'border-t sm:border-t-0 sm:border-r sm:[&:nth-child(2n)]:border-r-0 last:!border-r-0';
+
+const colLines3 =
+  'border-t sm:border-t-0 sm:max-lg:border-r sm:max-lg:[&:nth-child(2n)]:border-r-0 lg:border-r lg:[&:nth-child(3n)]:border-r-0 last:!border-r-0';
+
+const Col = ({ children, three = false, two = false }) => (
+  <div className={`border-white/40 px-2 py-8 sm:px-8 lg:px-10 ${three ? colLines3 : two ? colLines2 : colLines}`}>{children}</div>
+);
+
+const Btn = ({ onClick, variant = 'outline', children }) => {
+  const styles = {
+    outline: 'rounded-lg border border-[#22d3ee]/60 px-3 py-1.5 text-[#22d3ee] md:px-4 md:py-2',
+    solid: 'rounded-xl bg-[#EE3D22] px-4 py-2 text-white shadow-lg md:px-6 md:py-3',
   };
-
-  const eyeAnatomy = [
-    {
-      part: 'Cornea',
-      function: 'Prima lentilă care refractă lumina',
-      colorRole: 'Filtrează parțial lumina UV și ajustează focalizarea inițială',
-      details: 'Transparentă și fără vase de sânge, cornea asigură 65-75% din puterea de refracție a ochiului.'
-    },
-    {
-      part: 'Iris',
-      function: 'Controlează cantitatea de lumină',
-      colorRole: 'Pupila se dilată/contractă pentru a optimiza percepția culorilor',
-      details: 'Conține mușchi care ajustează diametrul pupilei de la 2mm (lumină puternică) la 8mm (întuneric).'
-    },
-    {
-      part: 'Cristalinul',
-      function: 'Focalizează lumina pe retină',
-      colorRole: 'Ajustează focusul pentru claritatea culorilor la diferite distanțe',
-      details: 'Se modifică cu vârsta, devenind mai galben și reducând percepția albastru-violet.'
-    },
-    {
-      part: 'Retina',
-      function: 'Convertește lumina în semnale electrice',
-      colorRole: 'Conține celule care detectează și procesează culorile',
-      details: 'Zona cea mai complexă, cu peste 120 milioane de bastonașe și 6 milioane de conuri.'
-    },
-    {
-      part: 'Conuri (S, M, L)',
-      function: 'Detectează culorile specifice',
-      colorRole: 'S=albastru (420nm), M=verde (530nm), L=roșu (560nm)',
-      details: 'Distribuția: 64% L (roșu), 32% M (verde), 2% S (albastru). Concentrați în fovea.'
-    },
-    {
-      part: 'Bastonașe',
-      function: 'Detectează lumina slabă și mișcarea',
-      colorRole: 'Nu detectează culori, dar influențează percepția în condiții de lumină scăzută',
-      details: 'De 500 ori mai sensibili la lumină decât conurile, dar nu pot distinge culorile.'
-    }
-  ];
-
-  const perceptionProcess = [
-    {
-      stage: '1. Captarea Luminii',
-      time: '0ms',
-      description: 'Fotonii ajung la retină',
-      details: 'Lumina cu diferite lungimi de undă (380-700nm) pătrunde în ochi și ajunge la fotoreceptori.',
-      mechanism: 'Cornea și cristalinul focalizează raza de lumină pe o zonă de doar 0.3mm în fovea.',
-      visual: (
-        <div className="w-full h-20 bg-gradient-to-r from-purple-500 via-blue-500 via-green-500 via-yellow-500 to-red-500 rounded-lg flex items-center justify-center">
-          <span className="text-white font-bold text-lg">380nm ←→ 700nm</span>
-        </div>
-      )
-    },
-    {
-      stage: '2. Activarea Fotoreceptorilor',
-      time: '1-10ms',
-      description: 'Conurile și bastonașele răspund la stimuli',
-      details: 'Fiecare tip de con răspunde diferit la lungimile de undă, creând patternul de bază al culorii.',
-      mechanism: 'Rodopsina din bastonașe și opsina din conuri suferă modificări chimice când absorb fotoni.',
-      visual: (
-        <div className="grid grid-cols-3 gap-2">
-          <div className="bg-blue-500 h-16 rounded flex items-center justify-center text-white font-bold">S - 420nm</div>
-          <div className="bg-green-500 h-16 rounded flex items-center justify-center text-white font-bold">M - 530nm</div>
-          <div className="bg-red-500 h-16 rounded flex items-center justify-center text-white font-bold">L - 560nm</div>
-        </div>
-      )
-    },
-    {
-      stage: '3. Procesarea în Retină',
-      time: '10-50ms',
-      description: 'Celulele ganglionare procesează informația',
-      details: 'Semnalele sunt organizate în canale opponent: roșu-verde, albastru-galben, luminos-întunecat.',
-      mechanism: 'Celulele bipolare și ganglionare creează contraste și detectează marginile și mișcarea.',
-      visual: (
-        <div className="grid grid-cols-2 gap-4">
-          <div className="bg-gradient-to-r from-red-500 to-green-500 h-12 rounded flex items-center justify-center text-white font-bold">Roșu ↔ Verde</div>
-          <div className="bg-gradient-to-r from-blue-500 to-yellow-500 h-12 rounded flex items-center justify-center text-white font-bold">Albastru ↔ Galben</div>
-        </div>
-      )
-    },
-    {
-      stage: '4. Transmiterea la Creier',
-      time: '50-100ms',
-      description: 'Nervul optic transmite semnalele',
-      details: 'Un milion de fibre ale nervului optic duc informația la cortexul vizual prin talamul lateral.',
-      mechanism: 'Semnalele sunt comprimate și organizate înainte de a ajunge la cortexul vizual primar (V1).',
-      visual: (
-        <div className="bg-purple-600 h-16 rounded flex items-center justify-center text-white font-bold">
-          Ochi → Talamus → Cortex V1
-        </div>
-      )
-    },
-    {
-      stage: '5. Interpretarea Finală',
-      time: '100-200ms',
-      description: 'Cortexul vizual interpretează culoarea',
-      details: 'Zonele V4 și IT integrează informația cu memoria și contextul pentru percepția finală a culorii.',
-      mechanism: 'Creierul compară cu experiențele anterioare și ajustează percepția în funcție de context.',
-      visual: (
-        <div className="bg-gradient-to-r from-pink-500 to-purple-500 h-16 rounded flex items-center justify-center text-white font-bold">
-          🧠 Percepție Conștientă
-        </div>
-      )
-    }
-  ];
-
-  const opticalIllusions = [
-    {
-      name: 'Contrastul Simultan',
-      description: 'Aceeași culoare pare diferită pe fundal-uri diferite',
-      mechanism: 'Celulele ganglionare accentuează diferențele între zonele adiacente pentru a detecta mai bine marginile.',
-      demo: (
-        <div className="grid grid-cols-2 gap-8">
-          <div className="bg-red-600 p-8 rounded-lg flex items-center justify-center">
-            <div className="w-16 h-16 bg-gray-400 rounded"></div>
-          </div>
-          <div className="bg-blue-600 p-8 rounded-lg flex items-center justify-center">
-            <div className="w-16 h-16 bg-gray-400 rounded"></div>
-          </div>
-        </div>
-      ),
-      explanation: 'Pătratele gri sunt identice, dar par diferite din cauza contrastului cu fundalul.'
-    },
-    {
-      name: 'Adaptarea Cromatică',
-      description: 'Ochiul se adaptează la dominanta de culoare',
-      mechanism: 'După expunerea prelungită la o culoare, sensibilitatea la acea culoare scade temporar.',
-      demo: (
-        <div className="text-center">
-          <div className="bg-green-500 w-32 h-32 mx-auto rounded-lg mb-4 flex items-center justify-center">
-            <span className="text-white font-bold">Privește 30s</span>
-          </div>
-          <div className="bg-white w-32 h-32 mx-auto rounded-lg flex items-center justify-center border-2 border-gray-300">
-            <span className="text-gray-600">Apoi aici</span>
-          </div>
-        </div>
-      ),
-      explanation: 'După ce privești verdele, vei vedea o imagine afterimage roșiatică pe fundalul alb.'
-    },
-    {
-      name: 'Iluzia Bezold',
-      description: 'Liniile subțiri schimbă percepția culorii de bază',
-      mechanism: 'Creierul face o medie a culorilor din zonele mici, modificând percepția generală.',
-      demo: (
-        <div className="grid grid-cols-2 gap-8">
-          <div className="relative">
-            <div className="bg-red-500 w-32 h-32 rounded"></div>
-            <div className="absolute inset-0 flex flex-col">
-              {[...Array(8)].map((_, i) => (
-                <div key={i} className="flex-1 border-b border-white opacity-50"></div>
-              ))}
-            </div>
-          </div>
-          <div className="relative">
-            <div className="bg-red-500 w-32 h-32 rounded"></div>
-            <div className="absolute inset-0 flex flex-col">
-              {[...Array(8)].map((_, i) => (
-                <div key={i} className="flex-1 border-b border-black opacity-30"></div>
-              ))}
-            </div>
-          </div>
-        </div>
-      ),
-      explanation: 'Același roșu pare diferit cu linii albe vs. negre datorită efectului de medie optică.'
-    },
-    {
-      name: 'Constanța Culorii',
-      description: 'Percepem aceeași culoare în condiții diferite de lumină',
-      mechanism: 'Creierul compensează automat pentru temperatura de culoare a luminii ambientale.',
-      demo: (
-        <div className="grid grid-cols-3 gap-4">
-          <div className="bg-yellow-200 p-4 rounded">
-            <div className="bg-red-500 w-16 h-16 rounded"></div>
-            <p className="text-center mt-2 text-sm">Lumină caldă</p>
-          </div>
-          <div className="bg-white p-4 rounded border">
-            <div className="bg-red-500 w-16 h-16 rounded"></div>
-            <p className="text-center mt-2 text-sm">Lumină neutră</p>
-          </div>
-          <div className="bg-blue-100 p-4 rounded">
-            <div className="bg-red-500 w-16 h-16 rounded"></div>
-            <p className="text-center mt-2 text-sm">Lumină rece</p>
-          </div>
-        </div>
-      ),
-      explanation: 'Roșul pare constant deși lumina ambientală modifică lungimile de undă reflectate.'
-    }
-  ];
-
-  const practicalApplications = [
-    {
-      field: 'Design UI/UX',
-      icon: '💻',
-      principles: [
-        'Folosește contrastul simultan pentru a face butoanele să iasă în evidență',
-        'Evită combinații care creează vibrații optice (roșu pur pe verde pur)',
-        'Testează designul în diferite condiții de lumină',
-        'Consideră adaptarea cromatică pentru interfețele folosite mult timp'
-      ],
-      example: 'Instagram folosește fundaluri neutre pentru a face fotografiile să pară mai vibrante prin contrast.',
-      science: 'Contrastul simultan face ca fundalul gri să intensifice culorile din poze prin mecanismul opponent-color.'
-    },
-    {
-      field: 'Artă și Ilustrație',
-      icon: '🎨',
-      principles: [
-        'Exploatează contrastul simultan pentru efecte dramatice',
-        'Folosește temperatura culorii pentru a crea atmosferă',
-        'Aplică principiile complementarelor pentru vibrație optică controlată',
-        'Joacă-te cu constanța culorii pentru realismul scenelor'
-      ],
-      example: 'Impressioniștii foloseau puncte de culoare pură care se "amestecau" în ochiul privitorului.',
-      science: 'Tehnica pointillismului exploatează fuziunea optică - creierul combină punctele colorate în nuanțe complexe.'
-    },
-    {
-      field: 'Iluminat și Arhitectură',
-      icon: '🏗️',
-      principles: [
-        'Calculează temperatura de culoare pentru confortul vizual',
-        'Folosește iluminatul pentru a modifica percepția spațiului',
-        'Evită flickerul care obosește sistemul vizual',
-        'Adaptează iluminatul la ritmurile circadiene'
-      ],
-      example: 'Spitalele folosesc lumina albastră diminețea și caldă seara pentru a regula somnul pacienților.',
-      science: 'Celulele ganglionare ipRGC detectează lumina albastră și reglează melatonina pentru ciclul somn-veghe.'
-    },
-    {
-      field: 'Marketing și Publicitate',
-      icon: '📢',
-      principles: [
-        'Folosește culorile calde pentru a atrage atenția rapid',
-        'Aplică constanța culorii pentru consistența brandului',
-        'Exploatează asocierile culturale ale culorilor',
-        'Testează vizibilitatea în diferite medii'
-      ],
-      example: 'Coca-Cola folosește roșu pentru că activează centrii de recompensă și stimulează apetitul.',
-      science: 'Roșul crește frecvența cardiacă și activează sistemul nervos simpatic, creând senzația de urgență.'
-    }
-  ];
-
-
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900">
-       
-<div className="w-[100%]  px-4">
-      <div className="pt-20 pb-16 px-8">
-        <div className="max-w-4xl mx-auto text-center">
-          <div className="flex items-center justify-center gap-4 mb-8">
-            <button
-              onClick={() => navigate('/teorie')}
-              className="bg-white/10 hover:bg-white/20 text-white px-4 py-2 rounded-lg transition-colors flex items-center gap-2 text-lg"
-            >
-              Înapoi la Teorie
-            </button>
-            
-          </div>
-          
-          <h1 className="text-5xl md:text-7xl font-bold mb-6 bg-gradient-to-r from-pink-400 via-purple-400 to-indigo-400 bg-clip-text text-transparent">
-            👁️ Percepția Vizuală
-          </h1>
-          <p className="text-2xl text-white/80 leading-relaxed max-w-3xl mx-auto">
-            Cum ochiul uman percepe culorile și iluziile optice create de combinațiile cromatice.
-            O explorare științifică a sistemului vizual uman.
-          </p>
-        </div>
-      </div>
-
-      <div className="max-w-6xl mx-auto px-8 pb-20">
-        <section id="intro" className="mb-20">
-          <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-8 border border-white/10">
-            <h2 className="text-4xl font-bold text-white mb-6">👁️ Minunea Vederii în Culori</h2>
-            
-            <div className="mb-8">
-              <p className="text-white/90 text-xl leading-relaxed mb-6">
-                Vederea în culori este una dintre cele mai complexe și fascinante funcții ale sistemului nervos uman. 
-                În fiecare secundă, ochiul tău procesează milioane de fotoni, transformându-i în informații precise 
-                despre lumea înconjurătoare. Acest proces, care pare atât de natural și eficient, implică de fapt o 
-                cascadă incredibil de sofisticată de reacții biochimice și procesări neuronale.
-              </p>
-              
-              <p className="text-white/90 text-xl leading-relaxed mb-6">
-                Culorile nu există în realitate - ele sunt construcții ale creierului nostru. Ceea ce numim "roșu" 
-                este de fapt interpretarea creierului pentru anumite lungimi de undă ale luminii (aproximativ 620-750nm). 
-                Ochiul uman poate distinge peste 10 milioane de nuanțe diferite, o performanță care depășește cu mult 
-                capacitățile oricărui instrument creat de om. Această sensibilitate extraordinară ne permite să navigăm 
-                prin lume, să identificăm hrana, să recunoaștem emoțiile și să apreciem frumusețea.
-              </p>
-              
-              <p className="text-white/90 text-xl leading-relaxed">
-                Dar sistemul vizual nu este doar un receptor pasiv - el interpretează, ajustează și uneori ne "înșeală" 
-                prin iluziile optice. Înțelegerea acestor mecanisme nu este doar o curiozitate științifică, ci o 
-                cunoaștere practică esențială pentru designeri, artiști, marketeri și oricine dorește să comunice 
-                eficient prin mijloace vizuale. Această explorare îți va dezvălui secretele percepției vizuale și 
-                îți va oferi instrumentele pentru a le aplica în mod strategic.
-              </p>
-            </div>
-
-            <div className="grid md:grid-cols-2 gap-8">
-              <div>
-                <h3 className="text-2xl font-semibold text-white mb-4">Performanțe Extraordinare</h3>
-                <ul className="space-y-3 text-white/80 text-xl">
-                  <li className="flex items-start gap-3">
-                    <span className="text-pink-400 mt-1 text-xl">•</span>
-                    <span>Detectează diferențe de 1nm în lungimea de undă</span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <span className="text-purple-400 mt-1 text-xl">•</span>
-                    <span>Procesează informația în doar 13 milisecunde</span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <span className="text-indigo-400 mt-1 text-xl">•</span>
-                    <span>Se adaptează la 10 miliarde de niveluri de luminozitate</span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <span className="text-blue-400 mt-1 text-xl">•</span>
-                    <span>Menține constanța culorii în condiții variabile</span>
-                  </li>
-                </ul>
-              </div>
-              <div>
-                <h3 className="text-2xl font-semibold text-white mb-4">Complexitate Biologică</h3>
-                <ul className="space-y-3 text-white/80 text-xl">
-                  <li className="flex items-start gap-3">
-                    <span className="text-cyan-400 mt-1 text-xl">•</span>
-                    <span>130 milioane de fotoreceptori în fiecare ochi</span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <span className="text-teal-400 mt-1 text-xl">•</span>
-                    <span>1 milion de fibre ale nervului optic</span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <span className="text-green-400 mt-1 text-xl">•</span>
-                    <span>30% din cortexul cerebral dedicat vederii</span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <span className="text-lime-400 mt-1 text-xl">•</span>
-                    <span>Procesare paralelă în 12+ zone cerebrale</span>
-                  </li>
-                </ul>
-              </div>
-            </div>
-            
-            <div className="mt-8 bg-gradient-to-r from-purple-500/20 to-pink-500/20 rounded-xl p-6">
-              <h3 className="text-2xl font-semibold text-white mb-3">🔬 Descoperiri Științifice</h3>
-              <div className="grid md:grid-cols-3 gap-4 text-lg">
-                <div className="text-center">
-                  <div className="text-3xl font-bold text-pink-400">3 tipuri</div>
-                  <p className="text-white/80 text-lg">de conuri pentru vederea în culori</p>
-                </div>
-                <div className="text-center">
-                  <div className="text-3xl font-bold text-purple-400">100ms</div>
-                  <p className="text-white/80 text-lg">pentru procesarea completă a culorii</p>
-                </div>
-                <div className="text-center">
-                  <div className="text-3xl font-bold text-indigo-400">10M+</div>
-                  <p className="text-white/80 text-lg">culori distincte pe care le poate percepe</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section id="anatomy" className="mb-20">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold text-white mb-4">🔬 Anatomia Ochiului și Percepția Culorilor</h2>
-            <p className="text-2xl text-white/80 max-w-3xl mx-auto">
-              Fiecare componentă a ochiului joacă un rol specific în transformarea luminii în percepția bogată a culorilor.
-            </p>
-          </div>
-          <img src='https://cdn.contentspeed.ro/slir/w400/pfarma.websales.ro/cs-content/cs-photos/articles/original/2367__1558018249.jpg.webp' alt="ochi"
-          className='mx-auto my-5'
-          />
-
-          <div className="grid lg:grid-cols-2 gap-8 mb-12">
-            {eyeAnatomy.map((part, index) => (
-              <div key={index} className="bg-white/5 backdrop-blur-sm rounded-2xl p-8 border border-white/10">
-                <h3 className="text-2xl font-bold text-white mb-4">{part.part}</h3>
-                
-                <div className="space-y-4">
-                  <div>
-                    <h4 className="text-xl font-semibold text-white/90 mb-2">🔧 Funcția Generală:</h4>
-                    <p className="text-white/80 text-lg">{part.function}</p>
-                  </div>
-
-                  <div>
-                    <h4 className="text-xl font-semibold text-white/90 mb-2">🌈 Rolul în Percepția Culorilor:</h4>
-                    <p className="text-white/80 text-lg">{part.colorRole}</p>
-                  </div>
-
-                  <div className="bg-black/30 rounded-lg p-4">
-                    <h4 className="text-lg font-semibold text-white/90 mb-2">📋 Detalii Științifice:</h4>
-                    <p className="text-white/70 text-lg">{part.details}</p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="bg-gradient-to-r from-indigo-500/10 to-purple-500/10 backdrop-blur-sm rounded-2xl p-8 border border-white/10">
-            <h3 className="text-2xl font-semibold text-white mb-6">🔬 Conurile și Vederea Trichromatică</h3>
-            <img src='https://media.istockphoto.com/id/1400512247/ro/vector/spectru-de-lumin%C4%83-vizibil%C4%83-infared-%C8%99i-ultraviolete-lungimea-de-und%C4%83-a-luminii-spectrul-de.jpg?s=612x612&w=0&k=20&c=ULQ479TzSDbGKTZyFdVp-IQpXCIiQvPQ4re2eS3mRbM='
-            alt="" 
-            className='mx-auto my-4'
-            />
-            <div className="grid md:grid-cols-3 gap-8">
-              <div className="text-center">
-                <div className="w-24 h-24 bg-blue-500 rounded-full mx-auto mb-4 flex items-center justify-center text-white font-bold text-xl">S</div>
-                <h4 className="text-xl font-semibold text-white mb-2">Conuri S (Short)</h4>
-                <p className="text-white/80 text-lg mb-2">Sensibile la albastru-violet</p>
-                <p className="text-white/70">Sensibilitate maximă:: 420nm | ~2% din conuri</p>
-              </div>
-              <div className="text-center">
-                <div className="w-24 h-24 bg-green-500 rounded-full mx-auto mb-4 flex items-center justify-center text-white font-bold text-xl">M</div>
-                <h4 className="text-xl font-semibold text-white mb-2">Conuri M (Medium)</h4>
-                <p className="text-white/80 text-lg mb-2">Sensibile la verde</p>
-                <p className="text-white/70">Sensibilitate maximă:: 530nm | ~32% din conuri</p>
-              </div>
-              <div className="text-center">
-                <div className="w-24 h-24 bg-red-500 rounded-full mx-auto mb-4 flex items-center justify-center text-white font-bold text-xl">L</div>
-                <h4 className="text-xl font-semibold text-white mb-2">Conuri L (Long)</h4>
-                <p className="text-white/80 text-lg mb-2">Sensibile la roșu</p>
-                <p className="text-white/70">Sensibilitate maximă:: 560nm | ~64% din conuri</p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        
-
-        <section id="process" className="mb-20">
-           
-          <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold text-white mb-4">⚡ Procesul de Percepție a Culorilor</h2>
-            <p className="text-2xl text-white/80 max-w-3xl mx-auto">
-              De la fotonul care pătrunde în ochi până la percepția conștientă a culorii - 
-              o călătorie de doar 200 de milisecunde prin sistemul nervos.
-            </p>
-          </div>
-           <img src='https://www.colegiu.info/wp-content/uploads/2018/02/Ochiul-Globul-ocular-Retina-Structura-retinei.jpg' alt="conuri si bastonase" 
-            className='mx-auto my-4'
-
-            />
-
-          <div className="space-y-8">
-            {perceptionProcess.map((stage, index) => (
-              <div key={index} className="bg-white/5 backdrop-blur-sm rounded-2xl p-8 border border-white/10">
-                <div className="grid lg:grid-cols-3 gap-8 items-center">
-                  <div className="lg:col-span-2">
-                    <div className="flex items-center gap-4 mb-6">
-                      <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-white font-bold text-lg">
-                        {index + 1}
-                      </div>
-                      <div>
-                        <h3 className="text-2xl font-bold text-white">{stage.stage}</h3>
-                        <p className="text-white/60 text-xl">Timp: {stage.time}</p>
-                      </div>
-                    </div>
-                    
-                    <p className="text-white/90 text-xl leading-relaxed mb-4">{stage.details}</p>
-                    
-                    <div className="bg-black/30 rounded-lg p-4">
-                      <p className="text-white/70 text-lg">
-                        <strong className="text-white">Mecanism:</strong> {stage.mechanism}
-                      </p>
-                    </div>
-                  </div>
-                  
-                  <div className="text-center">
-                    <div className="bg-white/10 rounded-lg p-6">
-                      <p className="text-white/60 text-lg mb-4">Demonstrație:</p>
-                      {stage.visual}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section id="illusions" className="mb-20">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold text-white mb-4">🌀 Iluzii Optice și Mecanismele lor</h2>
-            <p className="text-2xl text-white/80 max-w-3xl mx-auto">
-              Iluziile optice nu sunt "defecte" ale vederii, ci consecințe ale optimizărilor evolutive 
-              ale sistemului vizual pentru supraviețuire în lumea reală.
-            </p>
-          </div>
-
-          <div className="space-y-12">
-            {opticalIllusions.map((illusion, index) => (
-              <div key={index} className="bg-white/5 backdrop-blur-sm rounded-2xl p-8 border border-white/10">
-                <h3 className="text-3xl font-bold text-white mb-6">{illusion.name}</h3>
-                
-                <div className="grid lg:grid-cols-2 gap-8">
-                  <div>
-                    <p className="text-white/90 text-xl leading-relaxed mb-6">{illusion.description}</p>
-                    
-                    <div className="bg-gradient-to-r from-indigo-500/20 to-purple-500/20 rounded-lg p-6 mb-6">
-                      <h4 className="text-xl font-semibold text-white mb-3">🔬 Mecanism Neuronal:</h4>
-                      <p className="text-white/80 text-lg">{illusion.mechanism}</p>
-                    </div>
-                    
-                    <div className="bg-black/30 rounded-lg p-4">
-                      <h4 className="text-lg font-semibold text-white/90 mb-2">💡 Explicație:</h4>
-                      <p className="text-white/70 text-lg">{illusion.explanation}</p>
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-center justify-center">
-                    <div className="bg-white/10 rounded-lg p-6 w-full">
-                      <h4 className="text-xl font-semibold text-white mb-4 text-center">Demonstrație Interactivă</h4>
-                      {illusion.demo}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-12 bg-gradient-to-r from-yellow-500/10 to-orange-500/10 backdrop-blur-sm rounded-2xl p-8 border border-white/10">
-            <h3 className="text-2xl font-semibold text-white mb-6">🧠 De Ce Apar Iluziile Optice?</h3>
-            <div className="grid md:grid-cols-2 gap-8">
-              <div>
-                <h4 className="text-xl font-semibold text-white mb-4">Avantaje Evolutive</h4>
-                <ul className="text-white/80 text-lg space-y-2">
-                  <li> Detectarea rapidă a marginilor și mișcării (pentru supraviețuire)</li>
-                  <li> Compensarea automată pentru condițiile de lumină variabile</li>
-                  <li> Economisirea energiei prin procesarea eficientă</li>
-                  <li> Îmbunătățirea contrastului pentru recunoașterea obiectelor</li>
-                </ul>
-              </div>
-              <div>
-                <h4 className="text-xl font-semibold text-white mb-4">Limitări Moderne</h4>
-                <ul className="text-white/80 text-lg space-y-2">
-                  <li> Sistemul vizual nu a evoluat pentru ecrane și lumină artificială</li>
-                  <li> Confuzia între stimuli artificiali și naturali</li>
-                  <li> Oboseala vizuală în medii digitale</li>
-                  <li> Interpretarea greșită a culorilor pe dispozitive</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section id="applications" className="mb-20">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold text-white mb-4">🛠️ Aplicații Practice în Design și Artă</h2>
-            <p className="text-2xl text-white/80 max-w-3xl mx-auto">
-              Înțelegerea percepției vizuale permite designerilor și artiștilor să creeze experiențe 
-              vizuale mai puternice și mai eficiente.
-            </p>
-          </div>
-
-          <div className="grid lg:grid-cols-2 gap-8">
-            {practicalApplications.map((app, index) => (
-              <div key={index} className="bg-white/5 backdrop-blur-sm rounded-2xl p-8 border border-white/10">
-                <div className="flex items-center gap-4 mb-6">
-                  <span className="text-4xl">{app.icon}</span>
-                  <h3 className="text-2xl font-bold text-white">{app.field}</h3>
-                </div>
-
-                <div className="space-y-6">
-                  <div>
-                    <h4 className="text-xl font-semibold text-white/90 mb-3">📋 Principii de Aplicat:</h4>
-                    <ul className="space-y-2">
-                      {app.principles.map((principle, i) => (
-                        <li key={i} className="text-white/80 text-lg flex items-start gap-3">
-                          <span className="text-purple-400 mt-1">•</span>
-                          <span>{principle}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="bg-gradient-to-r from-purple-500/20 to-pink-500/20 rounded-lg p-4">
-                    <h4 className="text-lg font-semibold text-white/90 mb-2">💼 Exemplu Practic:</h4>
-                    <p className="text-white/80 text-lg">{app.example}</p>
-                  </div>
-
-                  <div className="bg-black/30 rounded-lg p-4">
-                    <h4 className="text-lg font-semibold text-white/90 mb-2">🔬 Baza Științifică:</h4>
-                    <p className="text-white/70 text-lg">{app.science}</p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="mb-20">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold text-white mb-4">🔬 Experimente Interactive</h2>
-            <p className="text-2xl text-white/80 max-w-3xl mx-auto">
-              Testează-ți propria percepție vizuală cu aceste demonstrații științifice.
-            </p>
-          </div>
-
-          <div className="grid lg:grid-cols-3 gap-8">
-            <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10">
-              <h3 className="text-xl font-bold text-white mb-4">🎯 Test de Acuitate Cromatică</h3>
-              <div className="grid grid-cols-4 gap-2 mb-4">
-                {[...Array(16)].map((_, i) => (
-                  <div 
-                    key={i}
-                    className="h-8 rounded"
-                    style={{ 
-                      backgroundColor: `hsl(${120 + i * 2}, 70%, ${50 + i % 4 * 10}%)` 
-                    }}
-                  ></div>
-                ))}
-              </div>
-              <p className="text-white/70 text-lg">Poți distinge toate nuanțele de verde?</p>
-            </div>
-
-            <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10">
-              <h3 className="text-xl font-bold text-white mb-4">⚡ Testul Stroop</h3>
-              <div className="space-y-3 mb-4">
-                <div className="text-red-500 text-2xl font-bold">ALBASTRU</div>
-                <div className="text-blue-500 text-2xl font-bold">VERDE</div>
-                <div className="text-green-500 text-2xl font-bold">ROȘU</div>
-                <div className="text-yellow-500 text-2xl font-bold">VIOLET</div>
-              </div>
-              <p className="text-white/70 text-lg">Spune culoarea, nu cuvântul!</p>
-            </div>
-
-            <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-6 border border-white/10">
-              <h3 className="text-xl font-bold text-white mb-4">🌈 Afterimage</h3>
-              <div className="relative">
-                <div className="w-24 h-24 bg-red-500 mx-auto rounded-lg mb-4"></div>
-                <div className="w-24 h-24 bg-white mx-auto rounded-lg border-2 border-gray-300"></div>
-              </div>
-              <p className="text-white/70 text-lg">Privește roșul 30s, apoi albul</p>
-            </div>
-          </div>
-        </section>
-
-        <section className="text-center">
-          <div className="bg-gradient-to-r from-purple-500/10 via-pink-500/10 to-indigo-500/10 backdrop-blur-sm rounded-2xl p-8 border border-white/10">
-            <h3 className="text-3xl font-bold text-white mb-4">👁️ Înțelege și Aplică!</h3>
-            <p className="text-white/80 leading-relaxed mb-8 max-w-3xl mx-auto text-xl">
-              Percepția vizuală este fundamentul oricărei comunicări vizuale eficiente. 
-              Cu aceste cunoștințe științifice, poți crea experiențe vizuale care funcționează 
-              în armonie cu sistemul nervos uman.
-            </p>
-            
-            <div className="grid md:grid-cols-4 gap-6 mb-8">
-              <div className="bg-white/10 rounded-lg p-6">
-                <h4 className="text-xl font-semibold text-white mb-2">🔬 Anatomie</h4>
-                <p className="text-white/70 text-lg">Structura ochiului</p>
-              </div>
-              <div className="bg-white/10 rounded-lg p-6">
-                <h4 className="text-xl font-semibold text-white mb-2">⚡ Procesare</h4>
-                <p className="text-white/70 text-lg">De la foton la percepție</p>
-              </div>
-              <div className="bg-white/10 rounded-lg p-6">
-                <h4 className="text-xl font-semibold text-white mb-2">🌀 Iluzii</h4>
-                <p className="text-white/70 text-lg">Mecanisme și efecte</p>
-              </div>
-              <div className="bg-white/10 rounded-lg p-6">
-                <h4 className="text-xl font-semibold text-white mb-2">🛠️ Aplicații</h4>
-                <p className="text-white/70 text-lg">Design și artă</p>
-              </div>
-            </div>
-            
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <button
-                onClick={() => navigate('/teorie/temperatura')}
-                className="bg-gradient-to-r from-purple-500 to-indigo-500 text-white px-6 py-3 rounded-xl font-semibold hover:from-purple-600 hover:to-indigo-600 transition-all duration-300 text-lg"
-              >
-                Următorul: 🌡️ Temperatura Culorilor
-              </button>
-              <button
-                onClick={() => navigate('/quiz')}
-                className="bg-gradient-to-r from-orange-500 to-red-500 text-white px-6 py-3 rounded-xl font-semibold hover:from-orange-600 hover:to-red-600 transition-all duration-300 text-lg"
-              >
-                🧪 Quiz: Percepția Vizuală
-              </button>
-             
-            </div>
-          </div>
-        </section>
-      </div>
-
-     
-    </div>
-    </div>
+    <button onClick={onClick} className={`text-sm font-semibold md:text-base ${styles[variant]} ${focus}`}>
+      {children}
+    </button>
   );
 };
 
-export default VisualPerceptionPage;
+const Section = ({ title, intro, large = false, children }) => (
+  <section className="mb-16 md:mb-24 lg:mb-32">
+    <h2 className="mb-4 text-xl font-bold text-[#EE22D3] md:text-2xl lg:mb-6 lg:text-3xl">{title}</h2>
+    {intro && (
+      <p className={`mb-10 leading-relaxed text-white ${large ? 'text-base md:text-lg lg:text-2xl' : 'text-sm md:text-base lg:text-xl'}`}>{intro}</p>
+    )}
+    {children}
+  </section>
+);
+
+const Box = ({ title, children }) => (
+  <div className="border border-white/40 p-6 md:p-10">
+    {title && <h3 className="mb-4 text-lg font-semibold text-[#22d3ee] md:text-xl lg:text-2xl">{title}</h3>}
+    {children}
+  </div>
+);
+
+const Label = ({ children, large = false }) => (
+  <p className={`mb-1 font-semibold text-[#EE3D22] ${large ? 'text-base md:text-lg' : 'text-sm'}`}>{children}</p>
+);
+
+const Txt = ({ children, large = false }) => (
+  <p className={`leading-relaxed text-white ${large ? 'text-base md:text-lg lg:text-xl' : 'text-sm md:text-base'}`}>{children}</p>
+);
+
+const Field = ({ label, text, large = false, labelLarge = large }) => (
+  <div className="mb-4">
+    <Label large={labelLarge}>{label}</Label>
+    <Txt large={large}>{text}</Txt>
+  </div>
+);
+
+const BulletList = ({ items, large = false }) => (
+  <ul className={`space-y-3 text-white ${large ? 'text-base md:text-lg lg:text-xl' : 'text-sm md:text-base lg:text-lg'}`}>
+    {items.map((item, i) => {
+      const color = ['#EE3D22', '#22d3ee', '#EE22D3'][i % 3];
+      return (
+        <li key={item} className="flex items-start gap-3 lg:gap-4">
+          <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full lg:mt-2.5" style={{ backgroundColor: color, boxShadow: `0 0 8px ${color}` }} />
+          <span>{item}</span>
+        </li>
+      );
+    })}
+  </ul>
+);
+
+const ColTitle = ({ children }) => (
+  <h3 className="mb-4 text-lg font-bold text-[#22d3ee] md:text-xl lg:text-2xl">{children}</h3>
+);
+
+// ---------- Pagina ----------
+export default function VisualPerceptionPage() {
+  const navigate = useNavigate();
+  const goTo = (path) => {
+  window.scrollTo(0, 0);
+  navigate(path);
+};
+  const [fullscreen, setFullscreen] = useState(null);
+  const opened = opticalIllusions.find((il) => il.name === fullscreen);
+
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && setFullscreen(null);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  return (
+    <div className="relative mx-auto min-h-screen w-[95%] overflow-hidden bg-[#0f0a1f]">
+      <div className="relative z-10 px-2 md:px-4">
+        <header className="mx-auto w-full px-2 pb-12 pt-12 text-center md:px-4 md:pb-16 md:pt-16">
+          <div className="mb-8 text-left md:mb-12">
+            <Btn onClick={() => goTo('/teorie')}>Înapoi la Teorie</Btn>
+          </div>
+          <h1 className="mb-6 text-2xl font-bold text-[#EE22D3] md:mb-8 md:text-3xl lg:text-4xl">Percepția Vizuală</h1>
+          <p className="ml-0 text-left text-sm leading-relaxed text-albastru-deschis md:ml-[5%] md:text-base lg:ml-[10%] lg:text-xl">
+            Cum ochiul uman percepe culorile și iluziile optice create de combinațiile cromatice. O explorare științifică a sistemului vizual uman.
+          </p>
+        </header>
+
+        <main className="mx-auto pb-12 md:pb-16 lg:pb-24">
+          <Section title="Minunea vederii în culori">
+            <div className="mb-10 space-y-4">
+              {intro.map((p) => (
+                <p key={p} className="text-sm leading-relaxed text-white md:text-base lg:text-xl">{p}</p>
+              ))}
+            </div>
+            <div className="grid grid-cols-1 gap-y-12 sm:grid-cols-2 sm:divide-x sm:divide-white/40">
+              <div className="px-2 sm:px-8">
+                <ColTitle>Performanțe extraordinare</ColTitle>
+                <BulletList items={performance} />
+              </div>
+              <div className="px-2 sm:px-8">
+                <ColTitle>Descoperiri științifice</ColTitle>
+                <div className="space-y-4">
+                  {stats.map(([value, label]) => (
+                    <div key={value}>
+                      <p className="text-2xl font-bold text-[#EE3D22]">{value}</p>
+                      <Txt>{label}</Txt>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </Section>
+
+          <Section title="Anatomia ochiului și percepția culorilor" intro="Fiecare componentă a ochiului joacă un rol specific în transformarea luminii în percepția bogată a culorilor. O lentilă este o bucată transparentă și bombată care strânge razele de lumină într-un punct, ca o lupă. Ochiul are două lentile: cornea și cristalinul.">
+            <img
+              src="https://cdn.contentspeed.ro/slir/w400/pfarma.websales.ro/cs-content/cs-photos/articles/original/2367__1558018249.jpg.webp"
+              alt="Anatomia ochiului"
+              className="mx-auto mb-10 max-w-full"
+            />
+            <div className={grid3c}>
+              {eyeAnatomy.map(([part, fn, colorRole, details]) => (
+                <Col key={part} three>
+                  <ColTitle>{part}</ColTitle>
+                  <Field label="Funcția generală" text={fn} />
+                  <Field label="Rolul în percepția culorilor" text={colorRole} />
+                  <Field label="Detalii științifice" text={details} />
+                </Col>
+              ))}
+            </div>
+            <div className="mt-16">
+              <Box title="Conurile și vederea tricromatică">
+                <div className="mb-8 space-y-4">
+                  <Txt large>
+                    Lumina pe care o vedem este doar o parte din toată lumina care există. Lumina ultravioletă (UV) are unde mai scurte decât violetul, așa că ochiul nostru nu o vede.
+                    Soarele ne trimite UV, iar ea este cea care ne bronzează sau ne face arsuri solare.
+                  </Txt>
+                  <Txt large>
+                    Lumina infraroșie are unde mai lungi decât roșul și nici pe ea nu o vedem. O simțim ca fiind căldură, de exemplu de la soare sau de la un calorifer. Telecomanda televizorului trimite semnale cu infraroșu.
+                  </Txt>
+                </div>
+                <img
+                  src="https://media.istockphoto.com/id/1400512247/ro/vector/spectru-de-lumin%C4%83-vizibil%C4%83-infared-%C8%99i-ultraviolete-lungimea-de-und%C4%83-a-luminii-spectrul-de.jpg?s=612x612&w=0&k=20&c=ULQ479TzSDbGKTZyFdVp-IQpXCIiQvPQ4re2eS3mRbM="
+                  alt="Spectrul luminii vizibile"
+                  className="mx-auto mb-8 max-w-full"
+                />
+                <div className="mb-8">
+                  <Txt large>
+                    Vezi culorile datorită a trei tipuri de conuri, ca trei „ochelari” de culori diferite. Conurile S (Short, adică „scurt”) simt lumina albastră-violet, cu unde scurte.
+                    Conurile M (Medium, „mediu”) simt lumina verde. Conurile L (Long, „lung”) simt lumina roșie, cu unde lungi.
+                    Fiecare con spune creierului cât de multă lumină din „culoarea lui” a primit, iar creierul amestecă cele trei răspunsuri, ca un pictor care amestecă vopselele, și obține toate celelalte culori.
+                    De exemplu, vezi galben când conurile L și M sunt activate împreună.
+                  </Txt>
+                </div>
+                <div className={grid3}>
+                  {cones.map(([letter, name, sens, info, hex]) => (
+                    <div key={letter} className="px-2 text-center sm:px-8">
+                      <span className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full text-xl font-bold text-white" style={{ backgroundColor: hex }}>
+                        {letter}
+                      </span>
+                      <h4 className="mb-2 text-xl font-bold text-[#22d3ee]">{name}</h4>
+                      <Txt large>{sens}</Txt>
+                      <p className="mt-1 text-xs text-white md:text-sm">Sensibilitate maximă: {info}</p>
+                    </div>
+                  ))}
+                </div>
+              </Box>
+            </div>
+          </Section>
+
+          <Section title="Iluzii optice și mecanismele lor" large intro='O iluzie optică apare când ochiul și creierul tău văd altceva decât există în realitate, de exemplu o culoare care pare diferită sau o imagine care pare că se mișcă. Iluziile optice nu sunt "defecte" ale vederii, ci consecințe ale optimizărilor evolutive ale sistemului vizual pentru supraviețuire în lumea reală.'>
+            <div className="space-y-8">
+              {opticalIllusions.map((il) => (
+                <Box key={il.name}>
+                  <div className="grid items-center gap-8 lg:grid-cols-2">
+                    <div>
+                      <ColTitle>{il.name}</ColTitle>
+                      <p className="mb-4 text-base text-white md:text-lg lg:text-xl">{il.description}</p>
+                      <Field large label="Mecanism neuronal" text={il.mechanism} />
+                      <Field large label="Explicație" text={il.explanation} />
+                      <div className="mt-6 text-left">
+                        <Btn onClick={() => setFullscreen(il.name)}>Vizualizează acest efect pe ecran complet</Btn>
+                      </div>
+                    </div>
+                    <div>{il.demo}</div>
+                  </div>
+                </Box>
+              ))}
+            </div>
+            <div className="mt-12">
+              <Box title="De ce apar iluziile optice?">
+                <div className="grid gap-8 md:grid-cols-2 md:divide-x md:divide-white/40">
+                  <div className="md:pr-8">
+                    <Label large>Avantaje evolutive</Label>
+                    <BulletList large items={avantaje} />
+                  </div>
+                  <div className="md:pl-8">
+                    <Label large>Limitări moderne</Label>
+                    <BulletList large items={limitari} />
+                  </div>
+                </div>
+              </Box>
+            </div>
+          </Section>
+
+          <Section title="Aplicații practice în design și artă" intro="Înțelegerea percepției vizuale permite designerilor și artiștilor să creeze experiențe vizuale mai puternice și mai eficiente.">
+            <div className={grid2c}>
+              {practicalApplications.map((app) => (
+                <Col key={app.field} two>
+                  <ColTitle>{app.field}</ColTitle>
+                  <Field labelLarge label="Principii de aplicat" text={app.summary} />
+                  <Field labelLarge label="Exemplu practic" text={app.example} />
+                  <Field labelLarge label="Baza științifică" text={app.science} />
+                </Col>
+              ))}
+            </div>
+          </Section>
+
+          <Section title="Experimente interactive" intro="Testează-ți propria percepție vizuală cu aceste demonstrații.">
+            <div className="grid grid-cols-1 gap-y-12 sm:grid-cols-2 sm:divide-x sm:divide-white/40">
+              <div className="px-2 sm:px-8">
+                <ColTitle>Test de acuitate cromatică</ColTitle>
+                <div className="mb-4 grid grid-cols-4 gap-2">
+                  {[...Array(16)].map((_, i) => (
+                    <div key={i} className="h-8" style={{ backgroundColor: `hsl(${120 + i * 2}, 70%, ${50 + (i % 4) * 10}%)` }} />
+                  ))}
+                </div>
+                <Txt>Poți distinge toate nuanțele de verde?</Txt>
+              </div>
+              <div className="px-2 sm:px-8">
+                <ColTitle>Testul Stroop</ColTitle>
+                <div className="mb-4 space-y-2 text-2xl font-bold">
+                  <div className="text-red-500">ALBASTRU</div>
+                  <div className="text-blue-500">VERDE</div>
+                  <div className="text-green-500">ROȘU</div>
+                  <div className="text-yellow-500">VIOLET</div>
+                </div>
+                <Txt>Spune culoarea, nu cuvântul!</Txt>
+              </div>
+            </div>
+          </Section>
+
+          <section className="my-[4%] text-left">
+            <h2 className="mb-4 text-xl font-bold text-[#EE22D3] md:text-2xl lg:mb-6 lg:text-3xl">Recapitulare</h2>
+            <p className="mb-10 text-sm leading-relaxed text-white md:text-base lg:text-xl">
+              Percepția vizuală este fundamentul oricărei comunicări vizuale eficiente. Am parcurs anatomia ochiului,
+              iluziile optice și aplicațiile în design și artă. Cu aceste cunoștințe poți crea experiențe vizuale care funcționează în armonie cu sistemul nervos uman.
+            </p>
+            <div className="flex flex-wrap gap-4">
+              <Btn variant="solid" onClick={() => goTo('/teorie/temperatura')}>
+                Următorul: Temperatura Culorilor
+              </Btn>
+              <Btn onClick={() => goTo('/quiz')}>Quiz: Percepția Vizuală</Btn>
+            </div>
+          </section>
+        </main>
+      </div>
+
+      {opened && (
+        <div role="dialog" aria-modal="true" aria-label={opened.name} className="fixed inset-0 z-50 flex items-center justify-center bg-[#0f0a1f]">
+          <button
+            onClick={() => setFullscreen(null)}
+            aria-label="Închide"
+            className={`absolute right-4 top-4 text-4xl font-bold leading-none text-red-500 ${focus}`}>
+            X
+          </button>
+          <div className="max-h-[90vh] w-[90vw] overflow-auto">{opened.demo}</div>
+        </div>
+      )}
+    </div>
+  );
+}

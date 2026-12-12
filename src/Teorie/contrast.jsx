@@ -5,6 +5,9 @@ import { useNavigate } from 'react-router-dom';
 // Responsive: telefon (implicit) < tabletă (md:) < desktop (lg:)
 
 // ---------- Funcții de calcul ----------
+
+
+
 const isHex = (v) => /^#[0-9a-fA-F]{6}$/.test(v);
 
 const calculateLuminance = (hex) => {
@@ -223,7 +226,14 @@ const SubHeading = ({ children }) => (
 
 // ---------- Pagina ----------
 export default function ContrastRatioExplanation() {
+
+
+  
   const navigate = useNavigate();
+  const goTo = (path) => {
+  window.scrollTo(0, 0);
+  navigate(path);
+};
   const [selectedExample, setSelectedExample] = useState(0);
   const [showCalculation, setShowCalculation] = useState(false);
   const [userForeground, setUserForeground] = useState('#000000');
@@ -249,7 +259,7 @@ export default function ContrastRatioExplanation() {
         {/* Antet */}
         <header className="mx-auto w-full px-2 pb-12 pt-12 text-center md:px-4 md:pb-16 md:pt-16 lg:pb-24 lg:pt-24">
           <div className="mb-8 text-left md:mb-12">
-            <Btn onClick={() => navigate('/teorie')}>Înapoi la Teorie</Btn>
+            <Btn onClick={() => goTo('/teorie')}>Înapoi la Teorie</Btn>
           </div>
           <h1 className="mb-6 text-2xl font-bold text-[#EE22D3] md:mb-8 md:text-3xl lg:text-4xl">Contrastul și lizibilitatea</h1>
           <p className="ml-0 text-left text-sm leading-relaxed text-albastru-deschis md:ml-[5%] md:text-base lg:ml-[10%] lg:text-xl">
@@ -787,7 +797,7 @@ export default function ContrastRatioExplanation() {
           {/* Recapitulare */}
           <section className="text-left my-[4%]">
             
-            <Btn variant="solid" onClick={() => navigate('/teorie/accesibilitate')}>
+            <Btn variant="solid" onClick={() => goTo('/teorie/accesibilitate')}>
               Următoarea lecție: Accesibilitate cromatică
             </Btn>
           </section>

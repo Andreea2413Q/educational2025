@@ -52,42 +52,42 @@ return (
       <div className='relative z-10 h-full flex flex-col items-center justify-start pt-24 mx-5'>
         <div className='flex items-center gap-6'>
           <button
-            onClick={() => {
-              window.scrollTo({
-                top: window.innerHeight *1.2,
-                behavior: 'smooth'
-              });
-            }}
-            className='bg-gradient-to-r from-purple-600 to-pink-600
-                      hover:from-purple-700 hover:to-pink-700
-                      text-white font-bold p-4 rounded-full
-                      shadow-2xl hover:shadow-purple-500/50
-                      transition-all duration-300
-                      border-2 border-white/20'
-          >
+  onClick={() => {
+    window.scrollTo({
+      top: window.innerHeight * 1.2,
+      behavior: 'smooth',
+    });
+  }}
+  className="rounded-full bg-[#EE22D3] p-4 font-bold text-white
+             transition-colors duration-300
+             hover:bg-[#BE1BA9]
+             focus:outline-none focus-visible:ring-2 focus-visible:ring-[#22d3ee] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f0a1f]"
+>
             <svg className='w-8 h-8' fill='currentColor' viewBox='0 0 20 20'>
               <path fillRule='evenodd' d='M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z' clipRule='evenodd' />
             </svg>
           </button>
           
-          <h1 className='text-2xl md:text-4xl lg:text-5xl font-bold drop-shadow-2xl bg-gradient-to-r from-yellow-500 via-white to-yellow-500 bg-clip-text text-transparent text-center'>
+          <h1 className='text-2xl md:text-4xl lg:text-5xl font-bold drop-shadow-2xl
+           text-[#0f0a1f]
+           '
+           style={{textShadow:'1px 1px 1px white',}}
+           >
             Accelerează Prin Călătoria Cromatică
           </h1>
           
-          <button
-            onClick={() => {
-              window.scrollTo({
-                top: window.innerHeight * 1.2,
-                behavior: 'smooth'
-              });
-            }}
-            className='bg-gradient-to-r from-purple-600 to-pink-600
-                      hover:from-purple-700 hover:to-pink-700
-                      text-white font-bold p-4 rounded-full
-                      shadow-2xl hover:shadow-purple-500/50
-                      transition-all duration-300
-                      border-2 border-white/20'
-          >
+         <button
+  onClick={() => {
+    window.scrollTo({
+      top: window.innerHeight * 1.2,
+      behavior: 'smooth',
+    });
+  }}
+  className="rounded-full bg-[#EE22D3] p-4 font-bold text-white
+             transition-colors duration-300
+             hover:bg-[#BE1BA9]
+             focus:outline-none focus-visible:ring-2 focus-visible:ring-[#22d3ee] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f0a1f]"
+>
             <svg className='w-8 h-8' fill='currentColor' viewBox='0 0 20 20'>
               <path fillRule='evenodd' d='M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z' clipRule='evenodd' />
             </svg>

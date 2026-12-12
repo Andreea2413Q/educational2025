@@ -1,10 +1,15 @@
 {
   "files": {
-    "main.css": "/static/css/main.1f8edf56.css",
-    "main.js": "/static/js/main.d9dfc7e8.js",
+    "main.css": "/static/css/main.b9a81ba3.css",
+    "main.js": "/static/js/main.660712bd.js",
     "static/js/453.e18e4cbe.chunk.js": "/static/js/453.e18e4cbe.chunk.js",
+    "static/media/iarna.png": "/static/media/iarna.d87877b03fd89f3f36bb.png",
+    "static/media/primavara.webp": "/static/media/primavara.c9b842ef584268860c0a.webp",
     "static/media/natura.webp": "/static/media/natura.486df6d024e56f21cdce.webp",
+    "static/media/fluturele.jpg": "/static/media/fluturele.bff3ee84ad8706d42243.jpg",
+    "static/media/paunul.webp": "/static/media/paunul.059890fd2cf8d3cf5a32.webp",
     "static/media/Fundamentals.png": "/static/media/Fundamentals.deece6f70c40d09f5c1c.png",
+    "static/media/toamna.jpg": "/static/media/toamna.0aae3b8d68a134874eab.jpg",
     "static/media/Contrast2.png": "/static/media/Contrast2.6b1c95d5fd36b43ecebd.png",
     "static/media/accesibility.png": "/static/media/accesibility.a2cd4474a949ef719952.png",
     "static/media/FleurDeLeah-Regular.ttf": "/static/media/FleurDeLeah-Regular.e0b1b4d77fb430a2bc75.ttf",
@@ -12,20 +17,24 @@
     "static/media/armonie.png": "/static/media/armonie.719bc942baa361a5c38e.png",
     "static/media/Psihologie2.png": "/static/media/Psihologie2.3f60e158e902105ec410.png",
     "static/media/susnet.webp": "/static/media/susnet.0b7da7a6bc8c993fa97b.webp",
+    "static/media/vara.webp": "/static/media/vara.13791bb86cbc17f6a12b.webp",
     "static/media/memory.png": "/static/media/memory.7cc4dbea5415fe0b7303.png",
+    "static/media/pestele.jpg": "/static/media/pestele.3db7635f5a1ec505756b.jpg",
+    "static/media/cameleon.jfif": "/static/media/cameleon.7ebafe41e0c4ade16ecb.jfif",
     "static/media/Tomorrow-SemiBold.ttf": "/static/media/Tomorrow-SemiBold.ce153f1a0670e9ca1004.ttf",
     "static/media/temperatura.jpg": "/static/media/temperatura.a6623c152e92918132fa.jpg",
     "static/media/eu1.jpg": "/static/media/eu1.3b11cf2d4803e5c7cd39.jpg",
     "static/media/perceptie.avif": "/static/media/perceptie.913c4c5f3f7933d59213.avif",
+    "static/media/ocean.jfif": "/static/media/ocean.afad2c6f7d5a60595d37.jfif",
     "static/media/simbol.jpg": "/static/media/simbol.fbac9f655bdf6c71969d.jpg",
     "static/media/circle.png": "/static/media/circle.b915fa9317f796b64bb5.png",
     "index.html": "/index.html",
-    "main.1f8edf56.css.map": "/static/css/main.1f8edf56.css.map",
-    "main.d9dfc7e8.js.map": "/static/js/main.d9dfc7e8.js.map",
+    "main.b9a81ba3.css.map": "/static/css/main.b9a81ba3.css.map",
+    "main.660712bd.js.map": "/static/js/main.660712bd.js.map",
     "453.e18e4cbe.chunk.js.map": "/static/js/453.e18e4cbe.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.1f8edf56.css",
-    "static/js/main.d9dfc7e8.js"
+    "static/css/main.b9a81ba3.css",
+    "static/js/main.660712bd.js"
   ]
 }

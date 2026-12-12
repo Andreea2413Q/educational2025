@@ -1,52 +1,65 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useAuth } from './authContext';
-import Sunset from '../Imagini/susnet.webp'
+import Sunset from '../Imagini/susnet.webp';
 import StarDotsAnimation from './Bk/bk';
 
+// Roluri: titluri = magenta (#EE22D3) | subtitluri = cyan (#22d3ee) | etichete / butoane = #EE3D22 | fundal = #0f0a1f
 
-const useWindowDimensions = () => {
-  const [windowDimensions, setWindowDimensions] = useState({
-    width: typeof window !== 'undefined' ? window.innerWidth : 0,
-    height: typeof window !== 'undefined' ? window.innerHeight : 0,
-  });
+// ---------- Componente (aceleași ca la paginile de teorie) ----------
+const focus =
+  'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#22d3ee] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f0a1f]';
 
-  useEffect(() => {
-    const handleResize = () => {
-      setWindowDimensions({
-        width: window.innerWidth,
-        height: window.innerHeight,
-      });
-    };
+// casetă cu margine subțire, peste animația din fundal
+const Panel = ({ children }) => (
+  <div className="relative z-40 mx-auto max-w-md px-4 pb-8 pt-8">
+    <div className="border border-white/40 bg-[#0f0a1f]/95 p-6 backdrop-blur-sm md:p-10">{children}</div>
+  </div>
+);
 
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
+const Page = ({ children }) => (
+  <div className="relative min-h-screen w-full overflow-hidden bg-[#0f0a1f]">{children}</div>
+);
 
-  return windowDimensions;
+// etichetă mică
+const Label = ({ children }) => <p className="text-sm font-semibold text-[#EE3D22]">{children}</p>;
+
+const Btn = ({ onClick, variant = 'solid', children, disabled = false }) => {
+  const styles = {
+    solid: 'rounded-xl bg-[#EE3D22] px-4 py-2 text-white shadow-lg md:px-6 md:py-3',
+    google: 'rounded-xl bg-white px-4 py-2 text-[#0f0a1f] shadow-lg md:px-6 md:py-3',
+  };
+  return (
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      className={`relative z-50 flex w-full items-center justify-center pointer-events-auto text-sm font-semibold disabled:opacity-50 md:text-base ${styles[variant]} ${focus}`}>
+      {children}
+    </button>
+  );
 };
 
+// ---------- Pagina ----------
 const Cont = () => {
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
 
-  const [animationParams, setAnimationParams] = useState({
+  const [animationParams] = useState({
     maxDistFromCursor: 50,
     dotsSpeed: 30,
-    backgroundSpeed: 20
+    backgroundSpeed: 20,
   });
-  
-  const { width } = useWindowDimensions(); 
-  
+
   const authContext = useAuth();
-  const circleSize = width * 0.9;
-  
+
   if (!authContext) {
     return (
-      <div className="max-w-md mx-auto">
-        <div className="bg-white rounded-lg shadow-md p-6 text-center">
-          <p>Eroare la încărcarea contextului de autentificare</p>
-        </div>
-      </div>
+      <Page>
+        <Panel>
+          <p className="text-center text-sm text-white/90 md:text-base">
+            Eroare la încărcarea contextului de autentificare
+          </p>
+        </Panel>
+      </Page>
     );
   }
 
@@ -54,22 +67,22 @@ const Cont = () => {
 
   if (authLoading) {
     return (
-      <div className="max-w-md mx-auto">
-        <div className="bg-white rounded-lg shadow-md p-6 text-center">
-          <p>Se încarcă...</p>
-        </div>
-      </div>
+      <Page>
+        <Panel>
+          <p className="text-center text-sm text-white/90 md:text-base">Se încarcă...</p>
+        </Panel>
+      </Page>
     );
   }
 
   const handleSignIn = async () => {
     try {
-      setError("");
+      setError('');
       setLoading(true);
       await signInWithGoogle();
     } catch (error) {
-      setError("Eroare la conectare. Încercați din nou mai târziu.");
-      console.error("Eroare la conectare:", error);
+      setError('Eroare la conectare. Încercați din nou mai târziu.');
+      console.error('Eroare la conectare:', error);
     } finally {
       setLoading(false);
     }
@@ -77,138 +90,132 @@ const Cont = () => {
 
   const handleSignOut = async () => {
     try {
-      setError("");
+      setError('');
       setLoading(true);
       await signOut();
     } catch (error) {
-      setError("Eroare la deconectare. Încercați din nou mai târziu.");
-      console.error("Eroare la deconectare:", error);
+      setError('Eroare la deconectare. Încercați din nou mai târziu.');
+      console.error('Eroare la deconectare:', error);
     } finally {
       setLoading(false);
     }
   };
 
+  const formatDate = (value) => (value ? new Date(value).toLocaleDateString('ro-RO') : 'Necunoscută');
+
   return (
-    <div className='relative w-full h-screen overflow-hidden'>
-       <div className="absolute inset-0 z-0">
+    <Page>
+      <div className="absolute inset-0 z-0">
         <StarDotsAnimation params={animationParams} />
       </div>
-    <div className="max-w-md mx-auto relative z-40 pt-8 px-4">
-        <div className="bg-gray-900 bg-opacity-95 backdrop-blur-sm rounded-lg shadow-xl p-6 relative">
-          <h1 className="text-2xl font-bold mb-6 text-white text-center drop-shadow-lg">Contul meu</h1>
 
-          <div className="relative z-10">
-            {error && (
-              <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4" role="alert">
-                <span className="block sm:inline">{error}</span>
-              </div>
-            )}
- 
-            {currentUser ? (
-              <div className="flex flex-col items-center">
-                <div className="w-16 h-16 mb-4 relative">
-                  {currentUser.photoURL ? (
-                    <img
-                      src={currentUser.photoURL}
-                      alt="Profil"
-                      className="w-full h-full object-cover rounded-full shadow-lg"
-                      onError={(e) => {
-                        e.target.style.display = 'none';
-                        e.target.nextElementSibling.style.display = 'flex';
-                      }}
-                    />
-                  ) : (
-                    <img src={Sunset} alt="Default" className="w-full h-full object-cover rounded-full shadow-lg"/>
-                  )}
-                  
-                  <div
-                    className="w-full h-full flex items-center justify-center bg-slate-400 rounded-full"
-                    style={{ display: currentUser.photoURL ? 'none' : 'flex' }}
-                  >
-                    <span className="text-white text-xl font-bold">
-                      {currentUser.displayName?.charAt(0) || currentUser.email?.charAt(0) || "?"}
-                    </span>
-                  </div>
-                </div>
+      <Panel>
+        <h1 className="mb-6 text-center text-2xl font-bold text-[#EE22D3] md:text-3xl">Contul meu</h1>
 
-                <h2 className="text-xl font-semibold mb-1 text-center text-white">{currentUser.displayName || "Utilizator"}</h2>
-                <p className="text-gray-300 mb-6 text-center font-medium">{currentUser.email}</p>
-                        
-                <div className="border-t border-gray-600 w-full pt-6">
-                  <h3 className="font-semibold mb-4 text-white">Informații cont</h3>
-                  
-                  <div className="space-y-4">
-                    <div>
-                      <p className="text-white text-sm mb-1 font-medium">ID utilizator:</p>
-                      <p className="text-gray-100 break-all text-sm bg-gray-800 bg-opacity-80 p-2 rounded border">{currentUser.uid}</p>
-                    </div>
-                    
-                    <div className='w-full flex'>
-                      <p className="text-white text-sm mb-1 font-medium w-1/2">Email verificat:</p>
-                      <p className="text-gray-100">
-                        <span className={`inline-block px-2 py-1 rounded text-xs font-medium ${currentUser.emailVerified ? 'bg-green-100 text-green-800 border border-green-200' : 'bg-yellow-100 text-yellow-800 border border-yellow-200'}`}>
-                          {currentUser.emailVerified ? "✓ Verificat" : "⚠ Neverificat"}
-                        </span>
-                      </p>
-                    </div>
-                    
-                    <div className='w-full flex'> 
-                      <p className="text-white text-sm mb-1 font-medium w-1/2">Data creării contului:</p>
-                      <p className="text-gray-100 text-sm">
-                        {currentUser.metadata?.creationTime ? 
-                          new Date(currentUser.metadata.creationTime).toLocaleDateString('ro-RO') : 
-                          'Necunoscută'
-                        }
-                      </p>
-                    </div>
-                    
-                    <div className='w-full flex'>
-                      <p className="text-white text-sm mb-1 font-medium w-1/2">Ultima conectare:</p>
-                      <p className="text-gray-100 text-sm">
-                        {currentUser.metadata?.lastSignInTime ? 
-                          new Date(currentUser.metadata.lastSignInTime).toLocaleDateString('ro-RO') : 
-                          'Necunoscută'
-                        }
-                      </p>
-                    </div>
-                  </div>
-                  
-                 
-                  <button
-                    onClick={handleSignOut}
-                    disabled={loading}
-                    className="w-full mt-6 bg-red-500 text-white py-2 px-4 rounded-md hover:bg-red-600 transition-colors disabled:opacity-50 shadow-lg font-medium relative z-50 pointer-events-auto"
-                    style={{ pointerEvents: 'auto' }}
-                  >
-                    {loading ? "Se procesează..." : "Deconectare"}
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div className="text-center py-8">
-                <h2 className="text-xl font-semibold mb-4 text-white">Nu sunteți conectat</h2>
-                <p className="text-gray-300 mb-8 font-medium">
-                  Conectați-vă cu contul Google pentru a accesa funcționalitățile aplicației și pentru a vă salva preferințele.
-                </p>
-                <button
-                  onClick={handleSignIn}
-                  disabled={loading}
-                  className="flex items-center justify-center w-full bg-white border-2 border-gray-300 py-2 px-4 rounded-md hover:bg-gray-50 transition-colors shadow-lg disabled:opacity-50 font-medium relative z-50 pointer-events-auto"
-                  style={{ pointerEvents: 'auto' }}
-                >
-                  <img
-                    src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
-                    alt="Google"
-                    className="w-5 h-5 mr-3"
-                  />
-                  {loading ? "Se procesează..." : "Conectare cu Google"}
-                </button>
-              </div>
-            )}
+        {error && (
+          <div role="alert" className="mb-6 border border-[#EE3D22] p-4">
+            <p className="mb-1 text-sm font-semibold text-[#EE3D22]">Atenție</p>
+            <p className="text-sm text-white/90 md:text-base">{error}</p>
           </div>
-        </div>
-      </div> 
-    </div>
+        )}
+
+        {currentUser ? (
+          <div className="flex flex-col items-center">
+            <div className="relative mb-4 h-16 w-16">
+              {currentUser.photoURL ? (
+                <img
+                  src={currentUser.photoURL}
+                  alt="Profil"
+                  className="h-full w-full rounded-full border-2 border-white/30 object-cover"
+                  onError={(e) => {
+                    e.target.style.display = 'none';
+                    e.target.nextElementSibling.style.display = 'flex';
+                  }}
+                />
+              ) : (
+                <img
+                  src={Sunset}
+                  alt="Default"
+                  className="h-full w-full rounded-full border-2 border-white/30 object-cover"
+                />
+              )}
+
+              <div
+                className="h-full w-full items-center justify-center rounded-full border-2 border-white/30 bg-[#0f0a1f]"
+                style={{ display: currentUser.photoURL ? 'none' : 'flex' }}>
+                <span className="text-xl font-bold text-[#22d3ee]">
+                  {currentUser.displayName?.charAt(0) || currentUser.email?.charAt(0) || '?'}
+                </span>
+              </div>
+            </div>
+
+            <h2 className="mb-1 text-center text-xl font-bold text-[#22d3ee] md:text-2xl">
+              {currentUser.displayName || 'Utilizator'}
+            </h2>
+            <p className="mb-6 break-all text-center text-sm text-white/80 md:text-base">{currentUser.email}</p>
+
+            <div className="w-full border-t border-white/40 pt-6">
+              <h3 className="mb-4 text-lg font-semibold text-[#22d3ee] md:text-xl">Informații cont</h3>
+
+              <div className="mb-4">
+                <Label>ID utilizator</Label>
+                <p className="mt-1 break-all border border-white/40 p-2 text-sm text-white/80">{currentUser.uid}</p>
+              </div>
+
+              <div className="divide-y divide-white/40 border-y border-white/40">
+                <div className="flex items-center justify-between gap-4 py-3">
+                  <Label>Email verificat</Label>
+                  <span
+                    className="rounded-full border px-3 py-1 text-xs font-semibold md:text-sm"
+                    style={{
+                      color: currentUser.emailVerified ? '#43A047' : '#FDD835',
+                      borderColor: currentUser.emailVerified ? '#43A047' : '#FDD835',
+                    }}>
+                    {currentUser.emailVerified ? '✓ Verificat' : '⚠ Neverificat'}
+                  </span>
+                </div>
+
+                <div className="flex items-center justify-between gap-4 py-3">
+                  <Label>Data creării contului</Label>
+                  <p className="text-sm text-white/80 md:text-base">
+                    {formatDate(currentUser.metadata?.creationTime)}
+                  </p>
+                </div>
+
+                <div className="flex items-center justify-between gap-4 py-3">
+                  <Label>Ultima conectare</Label>
+                  <p className="text-sm text-white/80 md:text-base">
+                    {formatDate(currentUser.metadata?.lastSignInTime)}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-6">
+                <Btn onClick={handleSignOut} disabled={loading}>
+                  {loading ? 'Se procesează...' : 'Deconectare'}
+                </Btn>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="py-4 text-center">
+            <h2 className="mb-4 text-xl font-bold text-[#22d3ee] md:text-2xl">Nu sunteți conectat</h2>
+            <p className="mb-8 text-sm leading-relaxed text-white/80 md:text-base">
+              Conectați-vă cu contul Google pentru a accesa funcționalitățile aplicației și pentru a vă salva
+              preferințele.
+            </p>
+            <Btn variant="google" onClick={handleSignIn} disabled={loading}>
+              <img
+                src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+                alt="Google"
+                className="mr-3 h-5 w-5"
+              />
+              {loading ? 'Se procesează...' : 'Conectare cu Google'}
+            </Btn>
+          </div>
+        )}
+      </Panel>
+    </Page>
   );
 };
 

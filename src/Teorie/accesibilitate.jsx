@@ -252,6 +252,10 @@ const Txt = ({ children, className = '' }) => (
 // ---------- Pagina ----------
 export default function AccessibilityPresentation() {
   const navigate = useNavigate();
+  const goTo = (path) => {
+  window.scrollTo(0, 0);
+  navigate(path);
+};
 
   return (
     <div className="relative mx-auto min-h-screen w-[95%] overflow-hidden bg-[#0f0a1f]">
@@ -259,7 +263,7 @@ export default function AccessibilityPresentation() {
         {/* Antet */}
         <header className="mx-auto w-full px-2 pb-12 pt-12 text-center md:px-4 md:pb-16 md:pt-16 lg:pb-24 lg:pt-24">
           <div className="mb-8 text-left md:mb-12">
-            <Btn onClick={() => navigate('/teorie')}>Înapoi la Teorie</Btn>
+            <Btn onClick={() => goTo('/teorie')}>Înapoi la Teorie</Btn>
           </div>
           <h1 className="mb-6 text-2xl font-bold text-[#EE22D3] md:mb-8 md:text-3xl lg:text-4xl">Accesibilitate Cromatică</h1>
           <p className="ml-0 text-left text-sm leading-relaxed text-albastru-deschis md:ml-[5%] md:text-base lg:ml-[10%] lg:text-xl">
@@ -463,8 +467,8 @@ export default function AccessibilityPresentation() {
             </div>
 
             <div className="flex flex-wrap gap-4">
-              <Btn onClick={() => navigate('/teorie/psihologie')}>Explorează Psihologia Culorilor</Btn>
-              <Btn variant="solid" onClick={() => navigate('/quiz')}>
+              <Btn onClick={() => goTo('/teorie/psihologie')}>Explorează Psihologia Culorilor</Btn>
+              <Btn variant="solid" onClick={() => goTo('/quiz')}>
                 Testează-ți cunoștințele: Quiz Accesibilitate
               </Btn>
             </div>

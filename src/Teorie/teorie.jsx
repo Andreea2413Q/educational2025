@@ -16,6 +16,12 @@ import Natura from '../Imagini/natura.webp'
 const TheoryMainPage = () => {
   const navigate = useNavigate();
 
+  // derulează pagina în sus și apoi merge la pagina nouă, ca să nu rămână poziția de jos
+  const goTo = (path) => {
+    window.scrollTo(0, 0);
+    navigate(path);
+  };
+
   const theoryTopics = [
     {
       title: 'Fundamentele Culorilor',
@@ -154,7 +160,7 @@ const TheoryMainPage = () => {
               {theoryTopics.map((topic, index) => (
                 <div
                   key={index}
-                  onClick={() => navigate(topic.link)}
+                  onClick={() => goTo(topic.link)}
                   className="group my-4  cursor-pointer transform transition-all duration-500 hover:scale-105 flex justify-center"
                 >
                   <TiltedCard
@@ -239,7 +245,7 @@ const TheoryMainPage = () => {
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center px-4">
             <button
-              onClick={() => navigate('/teorie/fundamentale')}
+              onClick={() => goTo('/teorie/fundamentale')}
               className="bg-gradient-to-r from-yellow-500 to-orange-500 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-semibold text-base sm:text-lg hover:from-yellow-600 hover:to-orange-600 transform hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-xl"
             >
                Începe cu Fundamentele
