@@ -28,7 +28,7 @@ const CalloutText = ({ children }) => (
 
 const HomeFeatures = () => {
   return (
-    <div className="mx-auto w-[95%] bg-[#0f0a1f] px-4 py-0">
+  <section aria-label="Instrumentele platformei" className="mx-auto w-[95%] bg-[#0f0a1f] px-4 py-0">
       <div className="mx-auto max-w-6xl">
         <SectionTitle className="mb-10 text-center md:mb-16">
           Descoperă Instrumentele Noastre
@@ -96,7 +96,7 @@ const HomeFeatures = () => {
           </Callout>
         </div>
       </div>
-    </div>
+    </section>
   );
 };
 

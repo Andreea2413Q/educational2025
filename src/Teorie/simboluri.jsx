@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 // Roluri: titluri = magenta (#EE22D3) | subtitluri = cyan (#22d3ee) | evidențieri = alb / auriu (#EE3D22) | fundal = #0f0a1f
@@ -91,6 +91,88 @@ const articles = [
   },
 ];
 
+// ---------- SEO ----------
+const SITE_LANG = 'ro';
+
+// Creează sau actualizează un tag din <head> și întoarce funcția care îl readuce la starea inițială
+const upsert = (tag, key, keyValue, attr, value) => {
+  let el = document.head.querySelector(`${tag}[${key}="${keyValue}"]`);
+  const created = !el;
+  if (created) {
+    el = document.createElement(tag);
+    el.setAttribute(key, keyValue);
+    document.head.appendChild(el);
+  }
+  const previous = el.getAttribute(attr);
+  el.setAttribute(attr, value);
+
+  return () => {
+    if (created) el.remove();
+    else if (previous !== null) el.setAttribute(attr, previous);
+  };
+};
+
+const Seo = ({ title, description, image, imageAlt = '' }) => {
+  useEffect(() => {
+    const { origin, pathname } = window.location;
+    const url = origin + pathname;
+    const imageUrl = image ? new URL(image, origin).href : null;
+
+    const previousTitle = document.title;
+    const previousLang = document.documentElement.lang;
+    document.title = title;
+    document.documentElement.lang = SITE_LANG;
+
+    const meta = (key, name, content) => upsert('meta', key, name, 'content', content);
+
+    const undo = [
+      meta('name', 'description', description),
+      upsert('link', 'rel', 'canonical', 'href', url),
+      meta('property', 'og:type', 'article'),
+      meta('property', 'og:locale', 'ro_RO'),
+      meta('property', 'og:title', title),
+      meta('property', 'og:description', description),
+      meta('property', 'og:url', url),
+      meta('name', 'twitter:card', imageUrl ? 'summary_large_image' : 'summary'),
+      meta('name', 'twitter:title', title),
+      meta('name', 'twitter:description', description),
+    ];
+
+    if (imageUrl) {
+      undo.push(
+        meta('property', 'og:image', imageUrl),
+        meta('property', 'og:image:alt', imageAlt),
+        meta('name', 'twitter:image', imageUrl),
+      );
+    }
+
+    // Date structurate (schema.org), ca motoarele de căutare să înțeleagă că e o lecție
+    const jsonLd = document.createElement('script');
+    jsonLd.type = 'application/ld+json';
+    jsonLd.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'LearningResource',
+      name: title,
+      description,
+      url,
+      inLanguage: SITE_LANG,
+      learningResourceType: 'Lecție',
+      isAccessibleForFree: true,
+      ...(imageUrl && { image: imageUrl }),
+    });
+    document.head.appendChild(jsonLd);
+
+    return () => {
+      undo.forEach((restore) => restore());
+      jsonLd.remove();
+      document.title = previousTitle;
+      document.documentElement.lang = previousLang;
+    };
+  }, [title, description, image, imageAlt]);
+
+  return null;
+};
+
 // ---------- Componente (aceleași ca la design.jsx) ----------
 const focus =
   'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#22d3ee] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f0a1f]';
@@ -132,9 +214,9 @@ const Txt = ({ children }) => <p className="text-sm leading-relaxed text-white/8
 export default function SymbolsPage() {
   const navigate = useNavigate();
   const goTo = (path) => {
-  window.scrollTo(0, 0);
-  navigate(path);
-};
+    window.scrollTo(0, 0);
+    navigate(path);
+  };
   const [activeFilter, setActiveFilter] = useState('toate');
   const [searchTerm, setSearchTerm] = useState('');
 
@@ -148,11 +230,14 @@ export default function SymbolsPage() {
   const stats = [
     ['Simboluri totale', symbols.length],
     ['Categorii', Object.keys(categoryNames).length - 1],
-
   ];
 
   return (
     <div className="relative mx-auto min-h-screen w-[95%] overflow-hidden bg-[#0f0a1f]">
+      <Seo
+        title="Simbolistica culorilor: semnificații în diferite culturi"
+        description="Caută semnificația fiecărei culori și descoperă ce simbolizează în diferite culturi, de la roșu și albastru la auriu, jad și șofran."
+      />
       <div className="relative z-10 px-2 md:px-4">
         <header className="mx-auto w-full px-2 pb-12 pt-12 text-center md:px-4 md:pb-16 md:pt-16">
           <div className="mb-8 text-left md:mb-12">
@@ -207,10 +292,7 @@ export default function SymbolsPage() {
                 {filteredSymbols.map((s) => (
                   <Col key={s.name}>
                     <div className="mb-4 flex items-center gap-4">
-                      <span
-                        className="h-12 w-12 shrink-0 rounded-full"
-                        style={{ backgroundColor: s.hex }}
-                      />
+                      <span aria-hidden="true" className="h-12 w-12 shrink-0 rounded-full" style={{ backgroundColor: s.hex }} />
                       <div>
                         <h3 className="text-lg font-bold text-[#22d3ee] md:text-xl">{s.name}</h3>
                         <p className="font-mono text-xs text-white/60">{s.hex}</p>

@@ -220,8 +220,69 @@ const ColTitle = ({ children }) => (
   <h3 className="mb-4 text-lg font-bold text-[#22d3ee] md:text-xl lg:text-2xl">{children}</h3>
 );
 
+
+
+
+
+// ---------- SEO ----------
+// ---------- SEO ----------
+const SEO_TITLE = 'Percepția vizuală: cum vedem culorile și iluziile optice';
+const SEO_DESCRIPTION = 'Află cum percepe ochiul culorile, ce rol au conurile și bastonașele, de ce apar iluziile optice și cum le aplici în design.';
+
+function useSeo() {
+  useEffect(() => {
+    const url = window.location.origin + window.location.pathname;
+    const previousTitle = document.title;
+    const previousLang = document.documentElement.lang;
+    document.title = SEO_TITLE;
+    document.documentElement.lang = 'ro';
+
+    const undo = [];
+    const add = (selector, tag, attrs, text = '') => {
+      const old = document.head.querySelector(selector);
+      const el = document.createElement(tag);
+      Object.entries(attrs).forEach(([key, value]) => el.setAttribute(key, value));
+      el.textContent = text;
+      if (old) old.replaceWith(el);
+      else document.head.appendChild(el);
+      undo.push(() => (old ? el.replaceWith(old) : el.remove()));
+    };
+    const meta = (key, name, content) =>
+      add(`meta[${key}="${name}"]`, 'meta', { [key]: name, content });
+
+    meta('name', 'description', SEO_DESCRIPTION);
+    add('link[rel="canonical"]', 'link', { rel: 'canonical', href: url });
+    meta('property', 'og:type', 'article');
+    meta('property', 'og:locale', 'ro_RO');
+    meta('property', 'og:title', SEO_TITLE);
+    meta('property', 'og:description', SEO_DESCRIPTION);
+    meta('property', 'og:url', url);
+    meta('name', 'twitter:card', 'summary');
+    add('#seo-jsonld', 'script', { id: 'seo-jsonld', type: 'application/ld+json' }, JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'LearningResource',
+      name: SEO_TITLE,
+      description: SEO_DESCRIPTION,
+      url,
+      inLanguage: 'ro',
+    }));
+
+    return () => {
+      undo.forEach((restore) => restore());
+      document.title = previousTitle;
+      document.documentElement.lang = previousLang;
+    };
+  }, []);
+}
+
 // ---------- Pagina ----------
+
+
+
+
+
 export default function VisualPerceptionPage() {
+  useSeo();
   const navigate = useNavigate();
   const goTo = (path) => {
   window.scrollTo(0, 0);

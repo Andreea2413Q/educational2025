@@ -6,19 +6,21 @@ const PaletteForm = ({
   loading 
 }) => {
   return (
-    <div className="md:flex mx-auto block w-full items-center justify-center my-3 sticky rounded focus:outline-none focus:shadow-outline">
+    <div className="md:flex mx-auto py-5 block w-full items-center justify-center my-3 sticky  focus:outline-none focus:shadow-outline">
       <input
-        className="px-4 py-2 border  my-2 border-cyan-400/50 bg-gray-900/80 backdrop-blur-lg rounded w-1/3 mr-5 md:text-md text-sm text-center  text-cyan-100 placeholder-cyan-500/50 focus:outline-none focus:ring-2 focus:ring-cyan-400/50"
+        className="px-3 py-1 border  mx-auto   bg-navbar  backdrop-blur-lg  w-1/3 
+        mr-5 md:text-md text-sm text-center  text-white placeholder-albastru-deschis  
+        focus:outline-none focus:ring-2 focus:ring-cyan-400/50 hover:scale-105"
         placeholder="Nume Paleta"
         value={paletteName}
         onChange={e => setPaletteName(e.target.value)}
         disabled={loading}
       />
       <button 
-        className={`text-xs md:text-base  w-2/4 px-4 py-2 text-white font-bold rounded transition-all duration-300 transform hover:scale-105 ${
+        className={`text-xs md:text-base  w-1/3 px-3 py-1 text-white font-bold  transition-all duration-300 transform hover:scale-105 ${
           loading 
             ? 'bg-gray-600 cursor-not-allowed' 
-            : 'bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 shadow-lg hover:shadow-cyan-500/50'
+            : 'bg-green-700 border border-white  hover:scale-105'
         }`}
         onClick={onSave}
         disabled={loading}

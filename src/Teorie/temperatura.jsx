@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useNavigate } from 'react-router';
 
 // Roluri: titluri = magenta (#EE22D3) | subtitluri = cyan (#22d3ee) | evidențieri = auriu (#EE3D22) | fundal = #0f0a1f
@@ -106,6 +107,88 @@ const practicalApplications = [
   },
 ];
 
+// ---------- SEO ----------
+const SITE_LANG = 'ro';
+
+// Creează sau actualizează un tag din <head> și întoarce funcția care îl readuce la starea inițială
+const upsert = (tag, key, keyValue, attr, value) => {
+  let el = document.head.querySelector(`${tag}[${key}="${keyValue}"]`);
+  const created = !el;
+  if (created) {
+    el = document.createElement(tag);
+    el.setAttribute(key, keyValue);
+    document.head.appendChild(el);
+  }
+  const previous = el.getAttribute(attr);
+  el.setAttribute(attr, value);
+
+  return () => {
+    if (created) el.remove();
+    else if (previous !== null) el.setAttribute(attr, previous);
+  };
+};
+
+const Seo = ({ title, description, image, imageAlt = '' }) => {
+  useEffect(() => {
+    const { origin, pathname } = window.location;
+    const url = origin + pathname;
+    const imageUrl = image ? new URL(image, origin).href : null;
+
+    const previousTitle = document.title;
+    const previousLang = document.documentElement.lang;
+    document.title = title;
+    document.documentElement.lang = SITE_LANG;
+
+    const meta = (key, name, content) => upsert('meta', key, name, 'content', content);
+
+    const undo = [
+      meta('name', 'description', description),
+      upsert('link', 'rel', 'canonical', 'href', url),
+      meta('property', 'og:type', 'article'),
+      meta('property', 'og:locale', 'ro_RO'),
+      meta('property', 'og:title', title),
+      meta('property', 'og:description', description),
+      meta('property', 'og:url', url),
+      meta('name', 'twitter:card', imageUrl ? 'summary_large_image' : 'summary'),
+      meta('name', 'twitter:title', title),
+      meta('name', 'twitter:description', description),
+    ];
+
+    if (imageUrl) {
+      undo.push(
+        meta('property', 'og:image', imageUrl),
+        meta('property', 'og:image:alt', imageAlt),
+        meta('name', 'twitter:image', imageUrl),
+      );
+    }
+
+    // Date structurate (schema.org), ca motoarele de căutare să înțeleagă că e o lecție
+    const jsonLd = document.createElement('script');
+    jsonLd.type = 'application/ld+json';
+    jsonLd.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'LearningResource',
+      name: title,
+      description,
+      url,
+      inLanguage: SITE_LANG,
+      learningResourceType: 'Lecție',
+      isAccessibleForFree: true,
+      ...(imageUrl && { image: imageUrl }),
+    });
+    document.head.appendChild(jsonLd);
+
+    return () => {
+      undo.forEach((restore) => restore());
+      jsonLd.remove();
+      document.title = previousTitle;
+      document.documentElement.lang = previousLang;
+    };
+  }, [title, description, image, imageAlt]);
+
+  return null;
+};
+
 // ---------- Componente (aceleași ca la percepție) ----------
 const focus =
   'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#22d3ee] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f0a1f]';
@@ -170,7 +253,7 @@ const BulletList = ({ items, large = false }) => (
       const color = ['#EE3D22', '#22d3ee', '#EE22D3'][i % 3];
       return (
         <li key={item} className="flex items-start gap-3 lg:gap-4">
-          <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full lg:mt-2.5" style={{ backgroundColor: color, boxShadow: `0 0 8px ${color}` }} />
+          <span aria-hidden="true" className="mt-1.5 h-2 w-2 shrink-0 rounded-full lg:mt-2.5" style={{ backgroundColor: color, boxShadow: `0 0 8px ${color}` }} />
           <span>{item}</span>
         </li>
       );
@@ -204,7 +287,7 @@ const TwoCols = ({ left, right }) => (
 );
 
 const Swatches = ({ colors, size = 'h-8 w-8' }) => (
-  <div className="flex gap-2">
+  <div aria-hidden="true" className="flex gap-2">
     {colors.map((c) => (
       <span key={c} className={`${size} rounded-full`} style={{ backgroundColor: c }} />
     ))}
@@ -214,12 +297,17 @@ const Swatches = ({ colors, size = 'h-8 w-8' }) => (
 // ---------- Pagina ----------
 export default function ColorTemperaturePage() {
   const navigate = useNavigate();
-const goTo = (path) => {
-  window.scrollTo(0, 0);
-  navigate(path);
-};
+  const goTo = (path) => {
+    window.scrollTo(0, 0);
+    navigate(path);
+  };
+
   return (
     <div className="relative mx-auto min-h-screen w-[95%] overflow-hidden bg-[#0f0a1f]">
+      <Seo
+        title="Temperatura culorilor: calde, reci și neutre pe scara Kelvin"
+        description="Află diferența dintre culorile calde, reci și neutre, ce înseamnă scara Kelvin și cum se aplică în design, fotografie și branding."
+      />
       <div className="relative z-10 px-2 md:px-4">
         <header className="mx-auto w-full px-2 pb-12 pt-12 text-center md:px-4 md:pb-16 md:pt-16">
           <div className="mb-8 text-left md:mb-12">
@@ -240,32 +328,32 @@ const goTo = (path) => {
             </div>
 
             <div className="mb-12">
-            <Box title="Spectrul complet al temperaturii">
-              <div className="mb-8">
-                <Txt large>
-                  Un spectru este șirul complet de culori sau de variante ale unui lucru, așezate în ordine, de la un capăt la celălalt, la fel cum vezi culorile curcubeului una lângă alta fără să existe un salt brusc între ele; în cazul temperaturii culorii, spectrul începe cu lumina foarte caldă, roșiatică, de la flacăra unei lumânări (aproximativ 1000K-2000K), trece prin galbenul becurilor obișnuite și prin albul luminii zilei, și se termină cu lumina foarte rece, albăstruie, a cerului senin (aproximativ 10000K), așa încât bara de mai jos îți arată, dintr-o privire, toate felurile de lumină pe care le putem întâlni, de la cea mai caldă la cea mai rece.
-                </Txt>
-              </div>
-              <div
-                className="mb-6 h-16 w-full border border-white/40"
-                style={{ background: 'linear-gradient(to right, #ff4500, #ff8c42, #ffb347, #ffffff, #87ceeb, #4169e1)' }}
-                role="img"
-                aria-label="Degradeu de la roșu-portocaliu (1000K) la albastru (10000K)"
-              />
-              <div className="mb-6 flex justify-between text-sm font-bold text-white md:text-base">
-                <span>1000K</span>
-                <span>5500K</span>
-                <span>10000K</span>
-              </div>
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                {spectrumPoints.map(([name, k, color]) => (
-                  <div key={name}>
-                    <p className="text-base font-bold md:text-lg" style={{ color }}>{name}</p>
-                    <p className="text-sm md:text-base" style={{ color }}>{k}</p>
-                  </div>
-                ))}
-              </div>
-            </Box>
+              <Box title="Spectrul complet al temperaturii">
+                <div className="mb-8">
+                  <Txt large>
+                    Un spectru este șirul complet de culori sau de variante ale unui lucru, așezate în ordine, de la un capăt la celălalt, la fel cum vezi culorile curcubeului una lângă alta fără să existe un salt brusc între ele; în cazul temperaturii culorii, spectrul începe cu lumina foarte caldă, roșiatică, de la flacăra unei lumânări (aproximativ 1000K-2000K), trece prin galbenul becurilor obișnuite și prin albul luminii zilei, și se termină cu lumina foarte rece, albăstruie, a cerului senin (aproximativ 10000K), așa încât bara de mai jos îți arată, dintr-o privire, toate felurile de lumină pe care le putem întâlni, de la cea mai caldă la cea mai rece.
+                  </Txt>
+                </div>
+                <div
+                  className="mb-6 h-16 w-full border border-white/40"
+                  style={{ background: 'linear-gradient(to right, #ff4500, #ff8c42, #ffb347, #ffffff, #87ceeb, #4169e1)' }}
+                  role="img"
+                  aria-label="Degradeu de la roșu-portocaliu (1000K) la albastru (10000K)"
+                />
+                <div className="mb-6 flex justify-between text-sm font-bold text-white md:text-base">
+                  <span>1000K</span>
+                  <span>5500K</span>
+                  <span>10000K</span>
+                </div>
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                  {spectrumPoints.map(([name, k, color]) => (
+                    <div key={name}>
+                      <p className="text-base font-bold md:text-lg" style={{ color }}>{name}</p>
+                      <p className="text-sm md:text-base" style={{ color }}>{k}</p>
+                    </div>
+                  ))}
+                </div>
+              </Box>
             </div>
 
             <div className={`mb-12 ${grid3c}`}>
@@ -335,7 +423,7 @@ const goTo = (path) => {
             </div>
           </Section>
 
-          <section className="mt-[4%] text-left mb-[5%]">
+          <section className="mt-[4%] mb-[5%] text-left">
             <h2 className="mb-4 text-xl font-bold text-[#EE22D3] md:text-2xl lg:mb-6 lg:text-3xl">Recapitulare</h2>
             <p className="mb-10 text-sm leading-relaxed text-white md:text-base lg:text-xl">
               Temperatura culorilor arată cât de „caldă” sau „rece” ni se pare o culoare sau o lumină. Am văzut scara Kelvin, efectele asupra corpului și minții și felul în care

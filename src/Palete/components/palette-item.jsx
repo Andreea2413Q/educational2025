@@ -13,10 +13,10 @@ const PaletteItem = ({
   formatColorText
 }) => {
   return (
-    <div className="flex flex-col bg-gray-900/60 backdrop-blur-lg border border-pink-400/30 text-white py-3 px-4 rounded-xl w-full sm:w-4/5 mb-3 shadow-lg">
+    <div className="flex flex-col bg-navbar backdrop-blur-lg border border-albastru-deschis/60 text-white py-3 px-4  w-full sm:w-4/5 mb-3 shadow-lg">
       <div className="flex flex-col sm:flex-row w-full justify-between items-start sm:items-center mb-3 sm:mb-0">
         <span 
-          className="text-base sm:text-lg lg:text-xl xl:text-2xl cursor-pointer mb-3 sm:mb-0 sm:w-1/3 font-semibold text-pink-300 hover:text-pink-200 transition-colors" 
+          className="text-base sm:text-lg lg:text-xl xl:text-2xl cursor-pointer mb-3 sm:mb-0 sm:w-1/3 font-semibold text-magenta hover:text-pink-100 transition-colors" 
           onClick={() => onLoadPalette(palette)}
         >
           {palette.name}
@@ -57,7 +57,7 @@ const PaletteItem = ({
               displayedPalette.colors.map((color, index) => (
                 <div 
                   key={index} 
-                  className="w-12 h-12 sm:w-16 sm:h-16 relative cursor-pointer border-2 border-white/30 hover:border-cyan-400/60 transition-all duration-200 hover:scale-105 rounded-lg" 
+                  className="w-12 h-12 sm:w-16 sm:h-16 relative cursor-pointer -border2 border-white/30 hover:border-cyan-400/60 transition-all duration-200 hover:scale-105 " 
                   style={{ backgroundColor: color }}
                   onMouseEnter={() => onColorHover({color, index: `${palette.id}-${index}`})}
                   onMouseLeave={onColorLeave}

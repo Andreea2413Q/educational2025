@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useAuth } from './authContext';
 import Sunset from '../Imagini/susnet.webp';
 import StarDotsAnimation from './Bk/bk';
+import ColorCarousel from './color-carousel-3d'; // ajustează calea după locul unde ai pus fișierul
 
 // Roluri: titluri = magenta (#EE22D3) | subtitluri = cyan (#22d3ee) | etichete / butoane = #EE3D22 | fundal = #0f0a1f
 
@@ -9,30 +10,37 @@ import StarDotsAnimation from './Bk/bk';
 const focus =
   'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#22d3ee] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f0a1f]';
 
-// casetă cu margine subțire, peste animația din fundal
+// casetă cu margine subțire, peste animația din fundal; în spatele ei stă caruselul de culori
 const Panel = ({ children }) => (
-  <div className="relative z-40 mx-auto max-w-md px-4 pb-8 pt-8">
-    <div className="border border-white/40 bg-[#0f0a1f]/95 p-6 backdrop-blur-sm md:p-10">{children}</div>
+  <div className="relative z-40 mx-auto max-w-md pb-8 pl-4 pr-16 pt-8 md:px-4">
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-y-0 right-0 -z-10 flex w-0 items-center justify-center md:left-0 md:w-auto">
+      <ColorCarousel className="bg-transparent" />
+    </div>
+
+    <div className="border border-white/40 bg-navbar/95 p-6 backdrop-blur-sm md:p-10">{children}</div>
   </div>
 );
 
 const Page = ({ children }) => (
-  <div className="relative min-h-screen w-full overflow-hidden bg-[#0f0a1f]">{children}</div>
+  <div className="relative min-h-screen w-full overflow-hidden bg-navbar">{children}</div>
 );
 
 // etichetă mică
-const Label = ({ children }) => <p className="text-sm font-semibold text-[#EE3D22]">{children}</p>;
+const Label = ({ children }) => <p className="text-sm font-semibold text-auriu">{children}</p>;
 
 const Btn = ({ onClick, variant = 'solid', children, disabled = false }) => {
   const styles = {
-    solid: 'rounded-xl bg-[#EE3D22] px-4 py-2 text-white shadow-lg md:px-6 md:py-3',
-    google: 'rounded-xl bg-white px-4 py-2 text-[#0f0a1f] shadow-lg md:px-6 md:py-3',
+    solid: 'rounded-xl border border-auriu bg-transparent px-4 py-2 text-auriu hover:scale-105 duration-[600ms] hover:text-rosu hover:border-rosu md:px-6 md:py-3',
+    google: 'rounded-xl bg-white px-4 py-2 text-navbar shadow-lg md:px-6 md:py-3',
   };
   return (
     <button
       onClick={onClick}
       disabled={disabled}
-      className={`relative z-50 flex w-full items-center justify-center pointer-events-auto text-sm font-semibold disabled:opacity-50 md:text-base ${styles[variant]} ${focus}`}>
+      className={`relative z-50 flex w-full items-center justify-center pointer-events-auto text-sm font-semibold disabled:opacity-50
+       md:text-base ${styles[variant]} ${focus}`}>
       {children}
     </button>
   );
@@ -110,11 +118,11 @@ const Cont = () => {
       </div>
 
       <Panel>
-        <h1 className="mb-6 text-center text-2xl font-bold text-[#EE22D3] md:text-3xl">Contul meu</h1>
+        <h1 className="mb-6 text-center text-2xl font-bold text-magenta md:text-3xl">Contul meu</h1>
 
         {error && (
-          <div role="alert" className="mb-6 border border-[#EE3D22] p-4">
-            <p className="mb-1 text-sm font-semibold text-[#EE3D22]">Atenție</p>
+          <div role="alert" className="mb-6 border border-auriu p-4">
+            <p className="mb-1 text-sm font-semibold text-auriu">Atenție</p>
             <p className="text-sm text-white/90 md:text-base">{error}</p>
           </div>
         )}
@@ -141,21 +149,21 @@ const Cont = () => {
               )}
 
               <div
-                className="h-full w-full items-center justify-center rounded-full border-2 border-white/30 bg-[#0f0a1f]"
+                className="h-full w-full items-center justify-center rounded-full border-2 border-white/30 bg-navbar"
                 style={{ display: currentUser.photoURL ? 'none' : 'flex' }}>
-                <span className="text-xl font-bold text-[#22d3ee]">
+                <span className="text-xl font-bold text-albastru-deschis">
                   {currentUser.displayName?.charAt(0) || currentUser.email?.charAt(0) || '?'}
                 </span>
               </div>
             </div>
 
-            <h2 className="mb-1 text-center text-xl font-bold text-[#22d3ee] md:text-2xl">
+            <h2 className="mb-1 text-center text-xl font-bold text-albastru-deschis md:text-2xl">
               {currentUser.displayName || 'Utilizator'}
             </h2>
             <p className="mb-6 break-all text-center text-sm text-white/80 md:text-base">{currentUser.email}</p>
 
             <div className="w-full border-t border-white/40 pt-6">
-              <h3 className="mb-4 text-lg font-semibold text-[#22d3ee] md:text-xl">Informații cont</h3>
+              <h3 className="mb-4 text-lg font-semibold text-albastru-deschis md:text-xl">Informații cont</h3>
 
               <div className="mb-4">
                 <Label>ID utilizator</Label>
@@ -199,7 +207,7 @@ const Cont = () => {
           </div>
         ) : (
           <div className="py-4 text-center">
-            <h2 className="mb-4 text-xl font-bold text-[#22d3ee] md:text-2xl">Nu sunteți conectat</h2>
+            <h2 className="mb-4 text-xl font-bold text-albastru-deschis md:text-2xl">Nu sunteți conectat</h2>
             <p className="mb-8 text-sm leading-relaxed text-white/80 md:text-base">
               Conectați-vă cu contul Google pentru a accesa funcționalitățile aplicației și pentru a vă salva
               preferințele.

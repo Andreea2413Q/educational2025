@@ -1,11 +1,42 @@
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import { Helmet } from 'react-helmet-async';
 
 // Roluri: titluri = magenta (#EE22D3) | subtitluri = cyan (#22d3ee) | evidențieri = alb / auriu (#EE3D22) | fundal = #0f0a1f
 // Responsive: telefon (implicit) < tabletă (md:) < desktop (lg:)
 
+// ---------- SEO ----------
+const siteUrl = 'https://colview.netlify.app';
+const pageUrl = `${siteUrl}/teorie/design`;
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Article',
+      headline: 'Culorile în design: grafic, web și artă digitală',
+      description:
+        'Cum aplici teoria culorilor în design grafic, web design și artă digitală: exemple din branduri cunoscute, principii practice și tendințe pe ecrane noi.',
+      inLanguage: 'ro',
+      mainEntityOfPage: pageUrl,
+      about: ['culori în design', 'design grafic', 'web design', 'artă digitală', 'paletă de culori'],
+      isPartOf: { '@type': 'WebSite', name: 'ColView', url: `${siteUrl}/` },
+      publisher: { '@type': 'Organization', name: 'ColView' },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'ColView', item: `${siteUrl}/` },
+        { '@type': 'ListItem', position: 2, name: 'Teorie', item: `${siteUrl}/teorie` },
+        { '@type': 'ListItem', position: 3, name: 'Culorile în design' },
+      ],
+    },
+  ],
+};
+
 // ---------- Date ----------
 const designAreas = [
   {
+    id: 'grafic',
     name: 'Design Grafic',
     description: 'În logo-uri, afișe și ambalaje, culoarea ajută un produs să fie observat și recunoscut.',
     principles: [
@@ -21,6 +52,7 @@ const designAreas = [
     ],
   },
   {
+    id: 'web',
     name: 'Design Web',
     description: 'Pe site-uri și în aplicații, culoarea îl ajută pe utilizator să se orienteze, arătându-i ce informații sunt mai importante, ce elemente se pot apăsa și ce s-a întâmplat după o acțiune, mai ales atunci când aceeași culoare are mereu același rol.',
     principles: [
@@ -36,6 +68,7 @@ const designAreas = [
     ],
   },
   {
+    id: 'arta-digitala',
     name: 'Artă Digitală',
     description: 'Arta digitală este arta creată cu ajutorul unui calculator, al unei tablete sau chiar al unui telefon. Artistul folosește un creion digital, un mouse sau degetul și programe de desen în loc de pensule și vopsele, dar are nevoie de aceleași cunoștințe despre formă, lumină, compoziție și culoare. Ea cuprinde ilustrații pentru cărți și reviste, personaje și decoruri pentru jocuri și filme, animații, grafică 3D și picturi digitale. Un avantaj este că artistul poate lucra pe straturi separate, poate reveni asupra unei greșeli și poate încerca rapid mai multe palete.',
     principles: [
@@ -54,6 +87,8 @@ const designAreas = [
 ];
 
 const grid3 = 'grid grid-cols-1 divide-y divide-white/40 md:grid-cols-3 md:divide-x md:divide-y-0';
+
+// NOTĂ: practicalTips nu este afișat nicăieri pe pagină. Dacă vrei să apară, trebuie adăugată o secțiune care îl folosește.
 const practicalTips = [
   {
     title: 'Regula 60-30-10',
@@ -104,7 +139,7 @@ const trends = [
     items: [
       ['Gamă largă (Display P3)', 'sRGB este setul standard de culori folosit de multă vreme de ecrane și de web. Display P3 este un set mai larg, cu care ecranele compatibile pot arăta nuanțe mai intense, mai ales de roșu și verde.'],
       ['OLED', 'OLED este un tip de ecran în care fiecare pixel, adică fiecare punct din imagine, își produce propria lumină. Pentru negru, pixelul se stinge, de aceea negrul pare foarte adânc.'],
-      ['HDR', 'HDR (High Dynamic Range, „gamă dinamică ridicată”) înseamnă o diferență mai mare între zonele întunecate și cele luminoase, așa că se văd mai multe detalii, de exemplu într-un apus.'],
+      ['HDR', 'HDR (High Dynamic Range, „gamă dinamică ridicată") înseamnă o diferență mai mare între zonele întunecate și cele luminoase, așa că se văd mai multe detalii, de exemplu într-un apus.'],
       ['Realitate virtuală', 'Realitatea virtuală (VR) te pune într-o lume creată pe calculator, pe care o privești printr-o cască specială. Culorile foarte aprinse pe suprafețe mari pot obosi ochii.'],
     ],
   },
@@ -127,20 +162,31 @@ const focus =
 const grid = 'grid grid-cols-1 gap-x-0 gap-y-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4';
 const grid2 = 'grid grid-cols-1 gap-x-0 gap-y-6 sm:grid-cols-2';
 
-const Btn = ({ onClick, variant = 'outline', children }) => {
+// Cu prop-ul `to` se randează ca link real (<a href>), pe care Google îl poate urmări.
+// Fără `to` rămâne <button> (pentru acțiuni, nu pentru navigare).
+const Btn = ({ to, onClick, variant = 'outline', children }) => {
   const styles = {
     outline: 'rounded-lg border border-[#22d3ee]/60 px-3 py-1.5 text-[#22d3ee] md:px-4 md:py-2',
     solid: 'rounded-xl bg-[#EE3D22] px-4 py-2 text-white shadow-lg md:px-6 md:py-3',
   };
+  const cls = `inline-block text-sm font-semibold md:text-base ${styles[variant]} ${focus}`;
+
+  if (to) {
+    return (
+      <Link to={to} onClick={() => window.scrollTo(0, 0)} className={cls}>
+        {children}
+      </Link>
+    );
+  }
   return (
-    <button onClick={onClick} className={`text-sm font-semibold md:text-base ${styles[variant]} ${focus}`}>
+    <button onClick={onClick} className={cls}>
       {children}
     </button>
   );
 };
 
-const Section = ({ title, intro, children }) => (
-  <section className="mb-16 md:mb-24 lg:mb-32">
+const Section = ({ id, title, intro, children }) => (
+  <section id={id} className="mb-16 md:mb-24 lg:mb-32">
     <div className="mx-auto my-[4%]">
       <h2 className="mb-4 text-base font-bold text-[#EE22D3] md:text-xl lg:mb-6 lg:text-2xl">{title}</h2>
       {intro && <p className="text-sm leading-relaxed text-white md:text-base lg:text-xl">{intro}</p>}
@@ -183,7 +229,11 @@ const BulletList = ({ items }) => (
       const color = ['#EE3D22', '#22d3ee', '#EE22D3'][i % 3];
       return (
         <li key={item} className="flex items-start gap-3 lg:gap-4">
-          <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full lg:mt-2.5" style={{ backgroundColor: color, boxShadow: `0 0 8px ${color}` }} />
+          <span
+            aria-hidden="true"
+            className="mt-1.5 h-2 w-2 shrink-0 rounded-full lg:mt-2.5"
+            style={{ backgroundColor: color, boxShadow: `0 0 8px ${color}` }}
+          />
           <span>{item}</span>
         </li>
       );
@@ -193,104 +243,128 @@ const BulletList = ({ items }) => (
 
 // ---------- Pagina ----------
 export default function ColorDesignPresentation() {
-  const navigate = useNavigate();
-  const goTo = (path) => {
-  window.scrollTo(0, 0);
-  navigate(path);
-};
-
   return (
-    <div className="relative mx-auto min-h-screen w-[95%] overflow-hidden bg-[#0f0a1f]">
-      <div className="relative z-10 px-2 md:px-4">
-        <header className="mx-auto w-full px-2 pb-12 pt-12 text-center md:px-4 md:pb-16 md:pt-16 lg:pb-24 lg:pt-24">
-          <div className="mb-8 text-left md:mb-12">
-            <Btn onClick={() => goTo('/teorie')}>Înapoi la Teorie</Btn>
-          </div>
-          <h1 className="mb-6 text-2xl font-bold text-[#EE22D3] md:mb-8 md:text-3xl lg:text-4xl">Culorile în Design</h1>
-          <p className="ml-0 text-left text-sm leading-relaxed text-albastru-deschis md:ml-[5%] md:text-base lg:ml-[10%] lg:text-xl">
-            Aplicarea practică a teoriei culorilor în design grafic, web design și artă digitală.
-          </p>
-        </header>
+    <>
+      <Helmet>
+        <title>Culorile în design: grafic, web și artă digitală | ColView</title>
+        <meta
+          name="description"
+          content="Vezi cum se folosesc culorile în design grafic, web design și artă digitală: paletele unor branduri cunoscute, principii practice, contrast și tendințe pe ecrane noi."
+        />
+        <link rel="canonical" href={pageUrl} />
 
-        <main className="mx-auto pb-12 md:pb-16 lg:pb-24">
-          <Section
-            title="Puterea culorilor în design"
-            intro="În design, fiecare culoare ar trebui să aibă un rol: fundal, text, accent sau semnal. Alege-le după mesaj și public, nu doar după gust.">
-            <div className={grid2}>
-              <Col>
-                <ColTitle>Ce trebuie să facă o paletă</ColTitle>
-                <BulletList items={['Să se potrivească mesajului', 'Să lase textul lizibil', 'Să arate ce e important', 'Să fie folosită consecvent']} />
-              </Col>
-              <Col>
-                <ColTitle>Unde se aplică</ColTitle>
-                <BulletList items={['Logo-uri și ambalaje', 'Site-uri și aplicații', 'Afișe și reclame', 'Ilustrații și jocuri']} />
-              </Col>
+        <meta property="og:type" content="article" />
+        <meta property="og:site_name" content="ColView" />
+        <meta property="og:locale" content="ro_RO" />
+        <meta property="og:title" content="Culorile în design: grafic, web și artă digitală" />
+        <meta
+          property="og:description"
+          content="Aplicarea practică a teoriei culorilor, cu exemple din branduri și principii pentru fiecare domeniu."
+        />
+        <meta property="og:url" content={pageUrl} />
+        <meta property="og:image" content={`${siteUrl}/preview.png`} />
+        <meta name="twitter:card" content="summary_large_image" />
+
+        <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
+      </Helmet>
+
+      <div className="relative mx-auto min-h-screen w-[95%] overflow-hidden bg-[#0f0a1f]">
+        <div className="relative z-10 px-2 md:px-4">
+          <header className="mx-auto w-full px-2 pb-12 pt-12 text-center md:px-4 md:pb-16 md:pt-16 lg:pb-24 lg:pt-24">
+            <div className="mb-8 text-left md:mb-12">
+              <Btn to="/teorie">Înapoi la Teorie</Btn>
             </div>
-          </Section>
+            <h1 className="mb-6 text-2xl font-bold text-[#EE22D3] md:mb-8 md:text-3xl lg:text-4xl">Culorile în Design</h1>
+            {/* Verifică în tailwind.config.js că există culoarea "albastru-deschis"; dacă nu, textul nu are culoare */}
+            <p className="ml-0 text-left text-sm leading-relaxed text-albastru-deschis md:ml-[5%] md:text-base lg:ml-[10%] lg:text-xl">
+              Aplicarea practică a teoriei culorilor în design grafic, web design și artă digitală.
+            </p>
+          </header>
 
-          {designAreas.map((area) => (
-            <Section key={area.name} title={area.name} intro={area.description}>
-              <div className={grid}>
-                {area.examples.map((ex) => (
-                  <Col key={ex.name}>
-                    <div className="mb-4 flex gap-2">
-                      {ex.colors.map((c) => (
-                        <span key={c} className="h-12 w-12 rounded-full" style={{ backgroundColor: c }} />
-                      ))}
-                    </div>
-                    <ColTitle>{ex.name}</ColTitle>
-                    <Item title={ex.effect} text={ex.text} />
-                  </Col>
-                ))}
+          <main className="mx-auto pb-12 md:pb-16 lg:pb-24">
+            <Section
+              id="putere"
+              title="Puterea culorilor în design"
+              intro="În design, fiecare culoare ar trebui să aibă un rol: fundal, text, accent sau semnal. Alege-le după mesaj și public, nu doar după gust.">
+              <div className={grid2}>
+                <Col>
+                  <ColTitle>Ce trebuie să facă o paletă</ColTitle>
+                  <BulletList items={['Să se potrivească mesajului', 'Să lase textul lizibil', 'Să arate ce e important', 'Să fie folosită consecvent']} />
+                </Col>
+                <Col>
+                  <ColTitle>Unde se aplică</ColTitle>
+                  <BulletList items={['Logo-uri și ambalaje', 'Site-uri și aplicații', 'Afișe și reclame', 'Ilustrații și jocuri']} />
+                </Col>
               </div>
-              <Callout title="Principii fundamentale">
-                <div className={area.principles.length === 3 ? grid3 : grid}>
-                  {area.principles.map(([title, text]) =>
-                    area.principles.length === 3 ? (
-                      <div key={title} className="px-2 py-4 md:px-6">
-                        <Item title={title} text={text} />
-                      </div>
-                    ) : (
-                      <Col key={title}>
-                        <Item title={title} text={text} />
-                      </Col>
-                    )
-                  )}
-                </div>
-              </Callout>
             </Section>
-          ))}
 
-          <Section title="Tendințe în designul cromatic" intro="Ce se schimbă în felul în care folosim culoarea pe ecrane.">
-            {trends.map((group) => (
-              <div key={group.title} className="mb-10">
-                <ColTitle>{group.title}</ColTitle>
+            {designAreas.map((area) => (
+              <Section key={area.id} id={area.id} title={area.name} intro={area.description}>
                 <div className={grid}>
-                  {group.items.map(([title, text]) => (
-                    <Col key={title}>
-                      <Item title={title} text={text} />
+                  {area.examples.map((ex) => (
+                    <Col key={ex.name}>
+                      <div className="mb-4 flex gap-2" aria-hidden="true">
+                        {ex.colors.map((c) => (
+                          <span key={c} className="h-12 w-12 rounded-full" style={{ backgroundColor: c }} />
+                        ))}
+                      </div>
+                      <ColTitle>{ex.name}</ColTitle>
+                      <Item title={ex.effect} text={ex.text} />
                     </Col>
                   ))}
                 </div>
-              </div>
+                <Callout title="Principii fundamentale">
+                  <div className={area.principles.length === 3 ? grid3 : grid}>
+                    {area.principles.map(([title, text]) =>
+                      area.principles.length === 3 ? (
+                        <div key={title} className="px-2 py-4 md:px-6">
+                          <Item title={title} text={text} />
+                        </div>
+                      ) : (
+                        <Col key={title}>
+                          <Item title={title} text={text} />
+                        </Col>
+                      )
+                    )}
+                  </div>
+                </Callout>
+              </Section>
             ))}
-          </Section>
 
-          <section className="my-[4%] text-left">
-            <h2 className="mb-4 text-base font-bold text-[#EE22D3] md:text-xl lg:mb-6 lg:text-2xl">Recapitulare</h2>
-            <p className="mb-10 text-sm leading-relaxed text-white md:text-base lg:text-xl">
-              Un design bun folosește puține culori, fiecare cu un rol clar. Începe cu o paletă simplă,
-              verifică contrastul și ajusteaz-o după reacțiile utilizatorilor.
-            </p>
-            <div className="flex flex-wrap gap-4">
-              <Btn variant="solid" onClick={() => goTo('/teorie/simboluri')}>
-                Următorul: Simbolistica Culorilor
-              </Btn>
-              <Btn onClick={() => goTo('/quiz')}>Testează: Quiz Design și Aplicații</Btn>
-            </div>
-          </section>
-        </main>
+            <Section
+              id="tendinte"
+              title="Tendințe în designul cromatic"
+              intro="Ce se schimbă în felul în care folosim culoarea pe ecrane.">
+              {trends.map((group) => (
+                <div key={group.title} className="mb-10">
+                  <ColTitle>{group.title}</ColTitle>
+                  <div className={grid}>
+                    {group.items.map(([title, text]) => (
+                      <Col key={title}>
+                        <Item title={title} text={text} />
+                      </Col>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </Section>
+
+            <section className="my-[4%] text-left">
+              <h2 className="mb-4 text-base font-bold text-[#EE22D3] md:text-xl lg:mb-6 lg:text-2xl">Recapitulare</h2>
+              <p className="mb-10 text-sm leading-relaxed text-white md:text-base lg:text-xl">
+                Un design bun folosește puține culori, fiecare cu un rol clar. Începe cu o paletă simplă,
+                verifică contrastul și ajustează-o după reacțiile utilizatorilor.
+              </p>
+              <div className="flex flex-wrap gap-4">
+                <Btn variant="solid" to="/teorie/simboluri">
+                  Următorul: Simbolistica Culorilor
+                </Btn>
+                <Btn to="/quiz">Testează: Quiz Design și Aplicații</Btn>
+              </div>
+            </section>
+          </main>
+        </div>
       </div>
-    </div>
+    </>
   );
 }

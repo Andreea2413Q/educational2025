@@ -15,24 +15,6 @@ const animationParams = {
 const focusRing =
   'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#22d3ee] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f0a1f]';
 
-const ACCENTS = {
-  cyan: 'border-[#22d3ee]/50 ',
-  magenta: 'border-[#EE22D3]/50 ',
-  orange: 'border-[#EE3D22]/50 ',
-};
-
-// Același card ca la Cont; pointer-events-auto pentru că părintele le blochează
-const Card = ({ children, className = '', accent = 'magenta' }) => (
-  <div
-    className={`pointer-events-auto relative overflow-hidden rounded-2xl border 
-      border-white 
-       bg-[#0f0a1f]/85 backdrop-blur-md ${ACCENTS[accent]} ${className}`}
-  >
-    <div className="absolute inset-x-0 top-0 h-1 " />
-    {children}
-  </div>
-);
-
 const Contact = () => {
   const [photoFailed, setPhotoFailed] = useState(false);
 
@@ -71,17 +53,6 @@ const Contact = () => {
     }
   };
 
-  const reasons = [
-    'Întrebări despre teoria culorilor',
-    'Sugestii pentru noi funcții',
-    'Raportarea unor probleme',
-    'Colaborări și proiecte',
-    'Feedback și păreri',
-    'Oportunități de internship sau angajare',
-  ];
-
-  const dotColors = ['#EE3D22', '#22d3ee', '#EE22D3'];
-
   return (
     <div className="relative min-h-screen overflow-hidden bg-[#0f0a1f]">
       <div className="absolute inset-0 z-0">
@@ -93,119 +64,107 @@ const Contact = () => {
       <div className="pointer-events-none relative z-10 px-4 py-8 sm:px-6 sm:py-12 lg:px-8 lg:py-16">
         <div className="mx-auto max-w-4xl">
           {/* Titlu */}
-          <div className="mb-8 text-center sm:mb-12 lg:mb-16">
-            <h1 className="mb-4 bg-gradient-to-r from-[#22d3ee] via-[#EE22D3] to-[#EE3D22] bg-clip-text text-3xl font-bold text-transparent sm:mb-6 sm:text-4xl lg:mb-8 lg:text-5xl">
+          <div className="mb-8 text-center sm:mb-10">
+            <h1 className="mb-4 bg-gradient-to-r from-[#22d3ee] via-[#EE22D3] to-[#EE3D22] bg-clip-text text-3xl font-bold text-transparent sm:text-4xl lg:text-5xl">
               Contact
             </h1>
-            <p className="mx-auto max-w-2xl px-2 text-sm leading-relaxed text-white/80 sm:text-base md:text-lg lg:text-xl">
+            <p className="mx-auto max-w-2xl px-2 text-sm leading-relaxed text-white/80 sm:text-base md:text-lg">
               Ai întrebări despre website? Vrei să colaborezi? Sau pur și simplu vrei să spui
               "Salut :)"? Sunt aici să te ajut și să răspund la toate întrebările tale!
             </p>
           </div>
 
-          {/* Card profil */}
-          <Card accent="magenta" className="mb-6 p-6 pt-8 text-center sm:mb-8 sm:p-8 sm:pt-10 lg:mb-12 lg:p-12">
-            <div className="mb-4 sm:mb-6 lg:mb-8">
-              {/* inel degradat în jurul pozei */}
-              <div className="mx-auto h-24 w-24 rounded-full bg-gradient-to-br from-[#22d3ee] via-[#EE22D3] to-[#EE3D22] p-1
-              sm:h-28 sm:w-28 md:h-36 md:w-36 lg:h-44 lg:w-44">
-                {photoFailed ? (
-                  <div className="flex h-full w-full items-center justify-center rounded-full border-2 border-[#0f0a1f] bg-[#1a1233]">
-                    <User size={48} className="text-white" />
-                  </div>
-                ) : (
-                  <img
-                    src={creatorInfo.photo}
-                    alt={creatorInfo.name}
-                    onError={() => setPhotoFailed(true)}
-                    className="h-full w-full rounded-full border-2 border-[#0f0a1f] object-cover"
-                  />
-                )}
+          {/* Card profil compact: cercul în stânga, centrat pe verticală; pe telefon e deasupra */}
+          <div className="pointer-events-auto mx-auto mb-6 flex max-w-xl flex-col items-center gap-4 rounded-2xl bg-[#0f0a1f]/85 p-5 backdrop-blur-md sm:mb-8 sm:flex-row sm:gap-6 sm:p-6">
+            {/* inel degradat în jurul pozei */}
+            <div className="h-24 w-24 shrink-0 rounded-full p-1 sm:h-32 sm:w-32">
+              {photoFailed ? (
+                <div className="flex h-full w-full items-center justify-center rounded-full border-2 border-[#0f0a1f] bg-[#1a1233]">
+                  <User size={40} className="text-white" />
+                </div>
+              ) : (
+                <img
+                  src={creatorInfo.photo}
+                  alt={creatorInfo.name}
+                  onError={() => setPhotoFailed(true)}
+                  className="h-full w-full rounded-full border-2 border-[#0f0a1f] object-cover"
+                />
+              )}
+            </div>
+
+            <div className="w-full min-w-0 text-center sm:text-left">
+              <h2 className="text-lg font-bold text-white sm:text-xl">{creatorInfo.name}</h2>
+              <p className="mb-3 text-sm font-semibold text-auriu">
+                Creatoare | Software Developer
+              </p>
+
+              <div className="mb-3 flex flex-wrap justify-center gap-3 sm:justify-start">
+                <button
+                  onClick={handleEmailClick}
+                  className={`flex items-center justify-center rounded-lg bg-[#EE3D22] px-4 py-2 text-sm font-semibold text-white transition hover:brightness-110 ${focusRing}`}
+                >
+                  <Mail className="mr-2 h-4 w-4" />
+                  Email
+                </button>
+
+                <a
+                  href={creatorInfo.facebook}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`flex items-center justify-center rounded-lg bg-[#22d3ee]/15 px-4 py-2 text-sm font-semibold text-[#22d3ee] transition hover:bg-[#22d3ee] hover:text-[#0f0a1f] ${focusRing}`}
+                >
+                  <Facebook className="mr-2 h-4 w-4" />
+                  Facebook
+                </a>
               </div>
-            </div>
 
-            <h2 className="mb-2 px-2 text-xl font-bold text-white sm:mb-3 sm:text-2xl md:text-3xl lg:mb-4 lg:text-4xl">
-              {creatorInfo.name}
-            </h2>
-
-            <p className="mb-4 text-sm font-semibold text-[#EE3D22] sm:mb-6 sm:text-base lg:mb-8 lg:text-lg">
-              Creatoare | Software Developer
-            </p>
-
-            <div className="mb-4 flex flex-col items-center justify-center gap-3 sm:mb-6 sm:flex-row sm:gap-4 lg:mb-8 lg:gap-6">
-              <button
-                onClick={handleEmailClick}
-                className={`flex w-full items-center justify-center rounded-lg bg-[#EE3D22] px-4 py-3 
-                  text-sm font-semibold text-white shadow-lg transition hover:brightness-110 sm:w-auto sm:px-6 sm:text-base lg:rounded-xl lg:px-8 lg:py-4 ${focusRing}`}
-              >
-                <Mail className="mr-2 h-4 w-4 sm:mr-3 sm:h-5 sm:w-5" />
-                 Email
-              </button>
-
-              <a
-                href={creatorInfo.facebook}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`flex w-full items-center justify-center rounded-lg border-2 border-[#22d3ee] bg-[#22d3ee]/10 px-4 py-3 text-sm font-semibold text-[#22d3ee]
-                   shadow-lg transition hover:bg-[#22d3ee] hover:text-[#0f0a1f] sm:w-auto sm:px-6 sm:text-base lg:rounded-xl lg:px-8 lg:py-4 ${focusRing}`}
-              >
-                <Facebook className="mr-2 h-4 w-4 sm:mr-3 sm:h-5 sm:w-5" />
-                Facebook
-              </a>
-            </div>
-
-            {/* Caseta de email, ca „ID utilizator" din Cont */}
-            <div className="rounded-lg border border-[#22d3ee]/30 bg-[#22d3ee]/5 p-3 sm:p-4">
-              <p className="mb-1 text-xs font-medium text-[#EE22D3] sm:mb-2 sm:text-sm">Email direct</p>
-              <p className="break-all font-mono text-xs text-[#22d3ee] sm:text-sm md:text-base lg:text-lg">
+              <p className="text-xs font-medium text-auriu">Email direct</p>
+              <p className="break-all font-mono text-xs text-albastru-deschis sm:text-sm">
                 {creatorInfo.email}
               </p>
             </div>
-          </Card>
-
-          {/* Despre mine + motive: două coloane despărțite printr-o linie albă (fără border / shadow) */}
-          <div className="pointer-events-auto grid gap-6 rounded-2xl bg-[#0f0a1f]/85 p-6 backdrop-blur-md sm:p-8 md:grid-cols-[1fr_auto_1fr] md:gap-8 lg:p-10">
-            <div>
-              <h3 className="mb-3 text-base font-bold text-[#22d3ee] sm:mb-4 sm:text-lg lg:text-xl">
-                🧩 Despre Mine: 🎓
-              </h3>
-              <p className="mb-3 text-sm leading-relaxed text-white/80 sm:mb-4 sm:text-base">
-                Bună, mă numesc Țirban Andreea-Florina, sunt studentă la Facultatea de Informatică și știinte din Oradea 
-                specializarea Informatică, anul I
-                </p>
-              <p className="text-sm leading-relaxed text-white/80 sm:text-base">
-                Îmi place să creez diverse aplicații web cu React și .NET, să învăț lucruri noi și să împărtășesc cunoștințele mele cu alții.
-              </p>
-            </div>
-
-            {/* Linia albă: orizontală pe telefon, verticală de la md în sus */}
-            <div aria-hidden="true" className="h-px w-full bg-white md:h-auto md:w-px" />
-
-            <div>
-              <h3 className="mb-3 text-base font-bold text-albastru-deschis sm:mb-4 sm:text-lg lg:text-xl">
-                📬 De ce să mă contactezi?
-              </h3>
-              <ul className="space-y-2 text-sm text-white/80 sm:text-base">
-                {reasons.map((reason, i) => (
-                  <li key={reason} className="flex items-start gap-3">
-                    <span
-                      className="mt-2 h-2 w-2 shrink-0 rounded-full"
-                      style={{ backgroundColor: dotColors[i % 3] }}
-                    />
-                    {reason}
-                  </li>
-                ))}
-              </ul>
-            </div>
           </div>
 
-          <div className="mt-6 text-center sm:mt-8">
-            <p className="text-lg font-medium text-albastru-deschis sm:text-md">
-              Persoană punctuală, răspund în termen de 24-48 de ore
-            </p>
+          {/* Despre mine + motive: una sub alta, despărțite printr-o linie albă */}
+
+
+              {/* Despre mine + motive: una sub alta, despărțite printr-o linie albă */}
+<div className="pointer-events-auto flex flex-col gap-6 rounded-2xl bg-[#0f0a1f]/85 p-6 backdrop-blur-md sm:p-8 lg:p-10">
+  <div>
+    <h3 className="mb-3 text-base font-bold text-[#22d3ee] sm:mb-4 sm:text-lg lg:text-xl">
+      Despre mine
+    </h3>
+    <p className="mb-3 text-sm leading-relaxed text-white/80 sm:mb-4 sm:text-base">
+      Bună, mă numesc Țirban Andreea-Florina și sunt studentă în anul I la specializarea
+      Informatică, în cadrul Facultății de Informatică și Științe din Oradea. Sunt la început de
+      drum și folosesc fiecare proiect ca să înțeleg mai bine cum se construiește o aplicație, de
+      la prima idee până la pagina pe care o vede utilizatorul.
+    </p>
+    <p className="text-sm leading-relaxed text-white/80 sm:text-base">
+      Îmi place să creez aplicații web cu React și .NET, să experimentez cu interfețe și animații
+      și să învăț lucruri noi. Mă bucur și atunci când pot împărtăși ceea ce știu, pentru că
+      explicând altora ajung să înțeleg și eu mai bine.
+    </p>
+  </div>
+
+  <div aria-hidden="true" className="h-px w-full bg-white" />
+
+  <div>
+    <h3 className="mb-3 text-base font-bold text-[#22d3ee] sm:mb-4 sm:text-lg lg:text-xl">
+      De ce să mă contactezi?
+    </h3>
+    <p className="text-sm leading-relaxed text-white/80 sm:text-base">
+      Scrie-mi dacă ai o întrebare despre teoria culorilor, o idee pentru o funcție nouă sau ai
+      observat o problemă pe site. Sunt deschisă și la colaborări, proiecte comune, feedback sincer
+      ori oportunități de internship și angajare, așa că orice mesaj este binevenit.
+    </p>
+  </div>
+</div>
+
+
           </div>
-        </div>
-      </div>
+
+</div>
     </div>
   );
 };

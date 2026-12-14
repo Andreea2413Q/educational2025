@@ -1,18 +1,18 @@
-import { useNavigate } from 'react-router-dom';
+import { useEffect } from 'react';
+import { Link } from 'react-router-dom';
 
-// Roluri: titluri = magenta (#EE22D3) | subtitluri = cyan (#22d3ee) | evidențieri = auriu (#EE3D22) | fundal = #0f0a1f
+// Roluri: titluri = magenta (#EE22D3) | subtitluri = cyan (#22d3ee) | evidențieri = #EE3D22 | fundal = #0f0a1f
 
 import primavara from '../Imagini/primavara.webp';
 import vara from '../Imagini/vara.webp';
 import toamna from '../Imagini/toamna.jpg';
 import iarna from '../Imagini/iarna.png';
-
 import ocean from '../Imagini/ocean.jfif';
-
 import cameleon from '../Imagini/cameleon.jfif';
 import paunul from '../Imagini/paunul.webp';
 import fluturele from '../Imagini/fluturele.jpg';
 import pestele from '../Imagini/pestele.jpg';
+
 // ---------- Date ----------
 const whyNature = [
   'Culorile din natură s-au format în milioane de ani, fiecare cu un rol precis',
@@ -211,9 +211,93 @@ const designInspiration = [
   },
 ];
 
-// ---------- Componente (aceleași ca la fundamentele culorilor) ----------
+// ---------- Componente ----------
+// SEO: titlu, meta, canonical, Open Graph și date structurate
+const SITE_LANG = 'ro';
+
+// Creează sau actualizează un tag din <head> și întoarce funcția care îl readuce la starea inițială
+const upsert = (tag, key, keyValue, attr, value) => {
+  let el = document.head.querySelector(`${tag}[${key}="${keyValue}"]`);
+  const created = !el;
+  if (created) {
+    el = document.createElement(tag);
+    el.setAttribute(key, keyValue);
+    document.head.appendChild(el);
+  }
+  const previous = el.getAttribute(attr);
+  el.setAttribute(attr, value);
+
+  return () => {
+    if (created) el.remove();
+    else if (previous !== null) el.setAttribute(attr, previous);
+  };
+};
+
+const Seo = ({ title, description, image, imageAlt = '' }) => {
+  useEffect(() => {
+    const { origin, pathname } = window.location;
+    const url = origin + pathname;
+    const imageUrl = image ? new URL(image, origin).href : null;
+
+    const previousTitle = document.title;
+    const previousLang = document.documentElement.lang;
+    document.title = title;
+    document.documentElement.lang = SITE_LANG;
+
+    const meta = (key, name, content) => upsert('meta', key, name, 'content', content);
+
+    const undo = [
+      meta('name', 'description', description),
+      upsert('link', 'rel', 'canonical', 'href', url),
+      meta('property', 'og:type', 'article'),
+      meta('property', 'og:locale', 'ro_RO'),
+      meta('property', 'og:title', title),
+      meta('property', 'og:description', description),
+      meta('property', 'og:url', url),
+      meta('name', 'twitter:card', imageUrl ? 'summary_large_image' : 'summary'),
+      meta('name', 'twitter:title', title),
+      meta('name', 'twitter:description', description),
+    ];
+
+    if (imageUrl) {
+      undo.push(
+        meta('property', 'og:image', imageUrl),
+        meta('property', 'og:image:alt', imageAlt),
+        meta('name', 'twitter:image', imageUrl),
+      );
+    }
+
+    // Date structurate (schema.org), ca motoarele de căutare să înțeleagă că e o lecție
+    const jsonLd = document.createElement('script');
+    jsonLd.type = 'application/ld+json';
+    jsonLd.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'LearningResource',
+      name: title,
+      description,
+      url,
+      inLanguage: SITE_LANG,
+      learningResourceType: 'Lecție',
+      isAccessibleForFree: true,
+      ...(imageUrl && { image: imageUrl }),
+    });
+    document.head.appendChild(jsonLd);
+
+    return () => {
+      undo.forEach((restore) => restore());
+      jsonLd.remove();
+      document.title = previousTitle;
+      document.documentElement.lang = previousLang;
+    };
+  }, [title, description, image, imageAlt]);
+
+  return null;
+};
+
 const focus =
   'focus:outline-none focus-visible:ring-2 focus-visible:ring-[#22d3ee] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0f0a1f]';
+
+const toTop = () => window.scrollTo(0, 0);
 
 const Dot = ({ hex, size = 32, className = '' }) => (
   <span
@@ -223,9 +307,9 @@ const Dot = ({ hex, size = 32, className = '' }) => (
   />
 );
 
-// punct de listă, cu strălucire în culoarea lui
 const Bullet = ({ color }) => (
   <span
+    aria-hidden="true"
     className="mt-2.5 h-2 w-2 shrink-0 rounded-full"
     style={{ backgroundColor: color, boxShadow: `0 0 8px ${color}` }}
   />
@@ -233,11 +317,10 @@ const Bullet = ({ color }) => (
 
 const Gold = ({ children }) => <strong className="font-semibold text-white">{children}</strong>;
 
-// titlu de secțiune = magenta
 const Section = ({ id, title, intro, children }) => (
-  <section id={id} className="mb-32">
+  <section id={id} aria-labelledby={`${id}-titlu`} className="mb-32">
     <div className="mx-auto mb-16">
-      <h2 className="mb-6 text-xl font-bold text-[#EE22D3] md:text-3xl">{title}</h2>
+      <h2 id={`${id}-titlu`} className="mb-6 text-xl font-bold text-[#EE22D3] md:text-3xl">{title}</h2>
       <p className="text-lg leading-relaxed text-white md:text-xl">{intro}</p>
     </div>
     {children}
@@ -255,7 +338,6 @@ const P = ({ children, className = '' }) => (
   <p className={`text-lg leading-relaxed text-white ${className}`}>{children}</p>
 );
 
-// 2 coloane, cu linie verticală între ele; 1 coloană pe telefon
 const grid2 = 'grid grid-cols-1 gap-x-0 gap-y-16 sm:grid-cols-2';
 const colLines2 = 'border-t sm:border-t-0 sm:border-r sm:[&:nth-child(2n)]:border-r-0 last:!border-r-0';
 
@@ -288,9 +370,30 @@ const ColorRow = ({ hex, name, note }) => (
   </li>
 );
 
-// un element pe rând (ecosistem, anotimp, animal): text în stânga, imagine în dreapta (pe telefon, imaginea apare sub text)
+const ColorList = ({ colors }) => (
+  <ul className="space-y-4">
+    {colors.map(([name, hex, note]) => (
+      <ColorRow key={name} hex={hex} name={name} note={note} />
+    ))}
+  </ul>
+);
+
+const BulletList = ({ title, items }) => (
+  <div className="px-6 py-10 md:px-14 md:py-4">
+    <h3 className="mb-8 text-2xl font-semibold text-[#22d3ee]">{title}</h3>
+    <ul className="space-y-5 text-lg leading-relaxed text-white">
+      {items.map((item, i) => (
+        <li key={item} className="flex items-start gap-4">
+          <Bullet color={['#EE3D22', '#22d3ee', '#EE22D3'][i % 3]} />
+          {item}
+        </li>
+      ))}
+    </ul>
+  </div>
+);
+
 const EcoRow = ({ children, link, imageAlt, colors }) => (
-  <div className="grid grid-cols-1 items-center gap-10 border-t border-white/40 px-6 py-12 first:border-t-0 md:grid-cols-2 md:gap-16 md:px-10">
+  <article className="grid grid-cols-1 items-center gap-10 border-t border-white/40 px-6 py-12 first:border-t-0 md:grid-cols-2 md:gap-16 md:px-10">
     <div>{children}</div>
     <div
       className="relative aspect-[4/3] w-full overflow-hidden rounded-lg border border-white/40"
@@ -300,199 +403,156 @@ const EcoRow = ({ children, link, imageAlt, colors }) => (
           src={link}
           alt={imageAlt}
           loading="lazy"
+          decoding="async"
           referrerPolicy="no-referrer"
           className="absolute inset-0 h-full w-full object-cover"
           onError={(e) => { e.currentTarget.style.display = 'none'; }}
         />
       )}
     </div>
-  </div>
+  </article>
 );
 
 // ---------- Pagina ----------
-const ColorsInNaturePage = () => {
-  const navigate = useNavigate();
-  const goTo = (path) => {
-  window.scrollTo(0, 0);
-  navigate(path);
-};
+const ColorsInNaturePage = () => (
+  <div className="relative mx-auto min-h-screen w-[95%] overflow-hidden bg-[#0f0a1f]">
+    <Seo
+      title="Culorile în natură: palete și inspirație pentru design"
+      description="Descoperă paletele anotimpurilor și ecosistemelor, cum folosesc animalele culoarea și cum le aplici în design."
+      image={primavara}
+      imageAlt="Peisaj de primăvară cu flori de cireș"
+    />
+    <div className="relative z-10 px-4">
+      <header className="mx-auto w-full px-4 pb-24 pt-24 text-center">
+        <div className="mb-12 text-left">
+          <Link
+            to="/teorie"
+            onClick={toTop}
+            className={`inline-block rounded-lg border border-[#22d3ee]/60 px-4 py-2 text-[#22d3ee] ${focus}`}>
+            Înapoi la Teorie
+          </Link>
+        </div>
+        <h1 className="mb-8 text-3xl font-bold text-[#EE22D3] md:text-5xl">Culorile în natură</h1>
+        <p className="ml-[10%] text-left text-xl leading-relaxed text-albastru-deschis md:text-2xl">
+          Explorează paleta naturii și învață de la cele mai frumoase combinații de culori,
+          create de-a lungul <Gold>milioanelor de ani</Gold>.
+        </p>
+      </header>
 
-  return (
-    <div className="relative mx-auto min-h-screen w-[95%] overflow-hidden bg-[#0f0a1f]">
-      <div className="relative z-10 px-4">
-        {/* Antet */}
-        <header className="mx-auto w-full px-4 pb-24 pt-24 text-center">
-          <div className="mb-12 text-left">
-            <button
-              onClick={() => goTo('/teorie')}
-              className={`rounded-lg border border-[#22d3ee]/60 px-4 py-2 text-[#22d3ee] ${focus}`}>
-              Înapoi la Teorie
-            </button>
+      <main className="mx-auto">
+        <Section
+          id="intro"
+          title="Natura: maestrul designului"
+          intro="Natura folosește culorile cu un scop: unele ajută florile să atragă insectele, altele ajută animalele să se ascundă sau să avertizeze. Designerii și artiștii se inspiră de mult din ea, pentru că multe combinații din natură sunt echilibrate și plăcute ochiului.">
+          <div className="grid divide-y divide-white/40 md:grid-cols-2 md:divide-x md:divide-y-0">
+            <BulletList title="De ce să învățăm de la natură?" items={whyNature} />
+            <BulletList title="Principii naturale" items={naturalPrinciples} />
           </div>
-          <h1 className="mb-8 text-3xl font-bold text-[#EE22D3] md:text-5xl">Culorile în natură</h1>
-          <p className="ml-[10%] text-left text-xl leading-relaxed text-albastru-deschis md:text-2xl">
-            Explorează paleta naturii și învață de la cele mai frumoase combinații de culori,
-            create de-a lungul <Gold>milioanelor de ani</Gold>.
+
+          <Callout title="De unde vin culorile din natură">
+            <P className="mb-6">
+              Culorile apar în natură în două feluri. Prima sunt <Gold>pigmenții</Gold>, adică substanțe colorate: de exemplu, clorofila face frunzele verzi.
+            </P>
+            <P>
+              A doua sunt <Gold>culorile prin structură</Gold>: suprafețe foarte fine, mult mai mici decât un fir de păr, care împrăștie lumina și o fac să pară colorată. Așa se explică albastrul strălucitor al aripilor fluturelui Morpho sau culorile schimbătoare ale penelor de păun.
+            </P>
+          </Callout>
+        </Section>
+
+        <Section
+          id="seasons"
+          title="Paletele anotimpurilor"
+          intro="Natura își schimbă culorile de patru ori pe an, iar fiecare anotimp are propria paletă, ca un tablou diferit. Primăvara vedem verde fraged și flori delicate, vara culori puternice și strălucitoare, toamna frunze aurii și roșiatice, iar iarna alb și albastru deschis. Aceste combinații ne influențează și starea de spirit: de exemplu, culorile calde ale toamnei ne pot da senzația de căldură și liniște, iar albul zăpezii ne face să ne gândim la calm și curățenie.">
+          <div>
+            {seasonalPalettes.map((s) => (
+              <EcoRow key={s.season} link={s.link} imageAlt={s.imageAlt} colors={s.colors}>
+                <ColTitle>{s.season}</ColTitle>
+                <p className="mb-6 text-lg text-white">{s.description}</p>
+                <ColorList colors={s.colors} />
+                <Label>Atmosfera</Label>
+                <p className="text-lg text-white">{s.mood}</p>
+              </EcoRow>
+            ))}
+          </div>
+        </Section>
+
+        <Section
+          id="ecosystems"
+          title="Ecosisteme și paletele lor"
+          intro="Un ecosistem este un loc din natură în care plantele, animalele și mediul (apa, pământul, clima) trăiesc împreună, de exemplu oceanul, pădurea sau deșertul. Fiecare ecosistem are propria paletă de culori, iar culorile se potrivesc între ele și cu viețuitoarele de acolo: peștii din ocean au adesea nuanțe de albastru și argintiu, ca să se piardă în apă, iar animalele din deșert au adesea culori de nisip, ca să se ascundă mai ușor de prădători.">
+          <div>
+            {ecosystems.map((e) => (
+              <EcoRow key={e.name} link={e.link} imageAlt={e.imageAlt} colors={e.colors}>
+                <ColTitle>{e.name}</ColTitle>
+                <p className="mb-6 text-lg text-white">{e.description}</p>
+                <ColorList colors={e.colors} />
+                <Label>Caracteristici</Label>
+                <p className="text-lg text-white">{e.characteristics}</p>
+                <Label>Inspirație</Label>
+                <p className="text-lg text-white">{e.inspiration}</p>
+              </EcoRow>
+            ))}
+          </div>
+        </Section>
+
+        <Section
+          id="adaptation"
+          title="Adaptarea cromatică"
+          intro="Animalele folosesc culoarea ca pe un limbaj și ca pe o armă de apărare: unele își schimbă culoarea ca să comunice sau ca să nu li se facă prea cald, altele au culori vii ca să avertizeze că sunt periculoase sau neplăcute la gust, iar altele au culori strălucitoare ca să atragă un partener. Culorile pot veni din substanțe colorate (pigmenți) sau din structuri foarte fine care împrăștie lumina. Iată patru exemple celebre.">
+          <div>
+            {adaptationExamples.map((a) => (
+              <EcoRow key={a.animal} link={a.link} imageAlt={a.imageAlt} colors={a.colors}>
+                <ColTitle>{a.animal}</ColTitle>
+                <p className="mb-4 text-lg font-semibold text-[#EE3D22]">{a.adaptation}</p>
+                <p className="mb-6 text-lg leading-relaxed text-white">{a.description}</p>
+                <ColorList colors={a.colors} />
+                <Label>Scop</Label>
+                <p className="text-lg text-white">{a.purpose}</p>
+              </EcoRow>
+            ))}
+          </div>
+        </Section>
+
+        <Section
+          id="inspiration"
+          title="Inspirație pentru design"
+          intro="Fenomenele naturale pot deveni palete pentru proiecte: se alege un peisaj care place, de exemplu un apus de soare sau o pădure în ceață, se notează culorile lui principale (de obicei trei sau patru), iar apoi aceste culori se folosesc împreună într-un desen, într-un afiș sau pe un site. Fiindcă aceste culori apar împreună în natură, combinația lor arată de obicei echilibrată și plăcută ochiului.">
+          <div className={grid2}>
+            {designInspiration.map((d) => (
+              <Col key={d.concept}>
+                <ColTitle>{d.concept}</ColTitle>
+                <div
+                  className="mb-6 mt-4 h-12 w-full"
+                  style={{ background: `linear-gradient(to right, ${d.colors.map((c) => c[1]).join(', ')})` }}
+                  role="img"
+                  aria-label={`Degrade între ${d.colors.map((c) => c[0].split(' → ')[0]).join(', ')}`}
+                />
+                <ColorList colors={d.colors} />
+                <Label>Aplicații</Label>
+                <p className="text-lg text-white">{d.application}</p>
+              </Col>
+            ))}
+          </div>
+        </Section>
+
+        <section aria-labelledby="recapitulare-titlu" className="mb-[5%] text-left">
+          <h2 id="recapitulare-titlu" className="mb-6 text-3xl font-bold text-[#EE22D3]">Recapitulare</h2>
+          <p className="mb-12 text-lg leading-loose text-white">
+            Natura rămâne cel mai bun profesor de culori. Observându-i paletele, putem crea desene și designuri care arată bine
+            și se potrivesc cu felul în care vedem noi culorile.
           </p>
-        </header>
-
-        <main className="mx-auto">
-          {/* Introducere */}
-          <Section
-            id="intro"
-            title="Natura: maestrul designului"
-            intro={<>Natura folosește culorile cu un scop: unele ajută florile să atragă insectele, altele ajută animalele să se ascundă sau să avertizeze. Designerii și artiștii se inspiră de mult din ea, pentru că multe combinații din natură sunt echilibrate și plăcute ochiului.</>}>
-            <div className="grid divide-y divide-white/40 md:grid-cols-2 md:divide-x md:divide-y-0">
-              <div className="px-6 py-10 md:px-14 md:py-4">
-                <h3 className="mb-8 text-2xl font-semibold text-[#22d3ee]">De ce să învățăm de la natură?</h3>
-                <ul className="space-y-5 text-lg leading-relaxed text-white">
-                  {whyNature.map((item, i) => (
-                    <li key={item} className="flex items-start gap-4">
-                      <Bullet color={['#EE3D22', '#22d3ee', '#EE22D3'][i % 3]} />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="px-6 py-10 md:px-14 md:py-4">
-                <h3 className="mb-8 text-2xl font-semibold text-[#22d3ee]">Principii naturale</h3>
-                <ul className="space-y-5 text-lg leading-relaxed text-white">
-                  {naturalPrinciples.map((item, i) => (
-                    <li key={item} className="flex items-start gap-4">
-                      <Bullet color={['#EE3D22', '#22d3ee', '#EE22D3'][i % 3]} />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-
-            <Callout title="De unde vin culorile din natură">
-              <P className="mb-6">
-                Culorile apar în natură în două feluri. Prima sunt <Gold>pigmenții</Gold>, adică substanțe colorate: de exemplu, clorofila face frunzele verzi.
-              </P>
-              <P>
-                A doua sunt <Gold>culorile prin structură</Gold>: suprafețe foarte fine, mult mai mici decât un fir de păr, care împrăștie lumina și o fac să pară colorată. Așa se explică albastrul strălucitor al aripilor fluturelui Morpho sau culorile schimbătoare ale penelor de păun.
-              </P>
-            </Callout>
-          </Section>
-
-          {/* Anotimpuri: un anotimp pe rând, text în stânga și imagine în dreapta */}
-          <Section
-            id="seasons"
-            title="Paletele anotimpurilor"
-            intro="Natura își schimbă culorile de patru ori pe an, iar fiecare anotimp are propria paletă, ca un tablou diferit. Primăvara vedem verde fraged și flori delicate, vara culori puternice și strălucitoare, toamna frunze aurii și roșiatice, iar iarna alb și albastru deschis. Aceste combinații ne influențează și starea de spirit: de exemplu, culorile calde ale toamnei ne pot da senzația de căldură și liniște, iar albul zăpezii ne face să ne gândim la calm și curățenie.">
-            <div>
-              {seasonalPalettes.map((s) => (
-                <EcoRow key={s.season} link={s.link} imageAlt={s.imageAlt} colors={s.colors}>
-                  <ColTitle>{s.season}</ColTitle>
-                  <p className="mb-6 text-lg text-white">{s.description}</p>
-                  <ul className="space-y-4">
-                    {s.colors.map(([name, hex, note]) => (
-                      <ColorRow key={name} hex={hex} name={name} note={note} />
-                    ))}
-                  </ul>
-                  <Label>Atmosfera</Label>
-                  <p className="text-lg text-white">{s.mood}</p>
-                </EcoRow>
-              ))}
-            </div>
-          </Section>
-
-          {/* Ecosisteme: un ecosistem pe rând, text în stânga și imagine în dreapta */}
-          <Section
-            id="ecosystems"
-            title="Ecosisteme și paletele lor"
-            intro="Un ecosistem este un loc din natură în care plantele, animalele și mediul (apa, pământul, clima) trăiesc împreună, de exemplu oceanul, pădurea sau deșertul. Fiecare ecosistem are propria paletă de culori, iar culorile se potrivesc între ele și cu viețuitoarele de acolo: peștii din ocean au adesea nuanțe de albastru și argintiu, ca să se piardă în apă, iar animalele din deșert au adesea culori de nisip, ca să se ascundă mai ușor de prădători.">
-            <div>
-              {ecosystems.map((e) => (
-                <EcoRow key={e.name} link={e.link} imageAlt={e.imageAlt} colors={e.colors}>
-                  <ColTitle>{e.name}</ColTitle>
-                  <p className="mb-6 text-lg text-white">{e.description}</p>
-                  <ul className="space-y-4">
-                    {e.colors.map(([name, hex]) => (
-                      <ColorRow key={name} hex={hex} name={name} />
-                    ))}
-                  </ul>
-                  <Label>Caracteristici</Label>
-                  <p className="text-lg text-white">{e.characteristics}</p>
-                  <Label>Inspirație</Label>
-                  <p className="text-lg text-white">{e.inspiration}</p>
-                </EcoRow>
-              ))}
-            </div>
-          </Section>
-
-          {/* Adaptare: un animal pe rând, text în stânga și imagine în dreapta */}
-          <Section
-            id="adaptation"
-            title="Adaptarea cromatică"
-            intro="Animalele folosesc culoarea ca pe un limbaj și ca pe o armă de apărare: unele își schimbă culoarea ca să comunice sau ca să nu li se facă prea cald, altele au culori vii ca să avertizeze că sunt periculoase sau neplăcute la gust, iar altele au culori strălucitoare ca să atragă un partener. Culorile pot veni din substanțe colorate (pigmenți) sau din structuri foarte fine care împrăștie lumina. Iată patru exemple celebre.">
-            <div>
-              {adaptationExamples.map((a) => (
-                <EcoRow key={a.animal} link={a.link} imageAlt={a.imageAlt} colors={a.colors}>
-                  <ColTitle>{a.animal}</ColTitle>
-                  <p className="mb-4 text-lg font-semibold text-[#EE3D22]">{a.adaptation}</p>
-                  <p className="mb-6 text-lg leading-relaxed text-white">{a.description}</p>
-                  <ul className="space-y-4">
-                    {a.colors.map(([name, hex]) => (
-                      <ColorRow key={name} hex={hex} name={name} />
-                    ))}
-                  </ul>
-                  <Label>Scop</Label>
-                  <p className="text-lg text-white">{a.purpose}</p>
-                </EcoRow>
-              ))}
-            </div>
-          </Section>
-
-          {/* Inspirație */}
-          <Section
-            id="inspiration"
-            title="Inspirație pentru design"
-            intro="Fenomenele naturale pot deveni palete pentru proiecte: se alege un peisaj care place, de exemplu un apus de soare sau o pădure în ceață, se notează culorile lui principale (de obicei trei sau patru), iar apoi aceste culori se folosesc împreună într-un desen, într-un afiș sau pe un site. Fiindcă aceste culori apar împreună în natură, combinația lor arată de obicei echilibrată și plăcută ochiului.">
-            <div className={grid2}>
-              {designInspiration.map((d) => (
-                <Col key={d.concept}>
-                  <ColTitle>{d.concept}</ColTitle>
-                  <div
-                    className="mb-6 mt-4 h-12 w-full"
-                    style={{ background: `linear-gradient(to right, ${d.colors.map((c) => c[1]).join(', ')})` }}
-                    role="img"
-                    aria-label={`Degrade între ${d.colors.map((c) => c[0].split(' → ')[0]).join(', ')}`}
-                  />
-                  <ul className="space-y-4">
-                    {d.colors.map(([name, hex]) => (
-                      <ColorRow key={name} hex={hex} name={name} />
-                    ))}
-                  </ul>
-                  <Label>Aplicații</Label>
-                  <p className="text-lg text-white">{d.application}</p>
-                </Col>
-              ))}
-            </div>
-          </Section>
-
-          {/* Recapitulare */}
-          <section className="text-left mb-[5%]">
-            <h3 className="mb-6 text-3xl font-bold text-[#EE22D3]">Recapitulare</h3>
-            <p className="mb-12 text-lg leading-loose text-white">
-              Natura rămâne cel mai bun profesor de culori. Observându-i paletele, putem crea desene și designuri care arată bine
-              și se potrivesc cu felul în care vedem noi culorile.
-            </p>
-            <div className="flex flex-col gap-6 sm:flex-row">
-              <button
-                onClick={() => goTo('/quiz')}
-                className={`rounded-xl bg-[#EE3D22] px-6 py-3 font-semibold text-white shadow-lg ${focus}`}>
-                Felicitări! Să trecem la Quizz-uri
-              </button>
-             
-            </div>
-          </section>
-        </main>
-      </div>
+          <div className="flex flex-col gap-6 sm:flex-row">
+            <Link
+              to="/quiz"
+              onClick={toTop}
+              className={`rounded-xl bg-[#EE3D22] px-6 py-3 text-center font-semibold text-white shadow-lg ${focus}`}>
+              Felicitări! Să trecem la Quizz-uri
+            </Link>
+          </div>
+        </section>
+      </main>
     </div>
-  );
-};
+  </div>
+);
 
 export default ColorsInNaturePage;

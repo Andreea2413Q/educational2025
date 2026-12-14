@@ -1,25 +1,24 @@
-
-const ColorActionButtons = ({ 
-  onAddColor, 
-  onGenerateSimilar, 
-  loading 
-}) => {
+const ColorActionButtons = ({ onAddColor, onGenerateSimilar, loading }) => {
   return (
-    <div className="w-full relative items-center flex">
-      <button 
-        className="text-sm md:text-base mt-4 ml-5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold py-2 px-4 rounded transform hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-blue-500/50 w-2/5" 
+    <div className="mx-auto flex w-[90%] items-center justify-center gap-3 my-[4%]">
+      <button
+        className=" bg-green-700 px-4 py-2 font-bold
+        text-white text-xs sm:text-xs md:text-sm lg:text-sm xl:text-lg
+         shadow-lg transition-all duration-300 hover:scale-105 md:text-[14px]"
         onClick={onAddColor}
         disabled={loading}
       >
-        Adaugați Culoare
+        Adaugă 
       </button>
 
       <button
-        className="text-sm md:text-base mt-4 ml-2 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-bold py-2 px-2 rounded transform hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-purple-500/50 w-2/5"
+        className=" bg-[#EE3D22] px-4 py-2 text-[12px] font-bold
+        text-white  text-xs sm:text-xs md:text-sm lg:text-sm xl:text-lg
+        shadow-lg transition-all duration-300 hover:scale-105 md:text-[14px]"
         onClick={onGenerateSimilar}
         disabled={loading}
       >
-        Generează 5 Culori Asemănătoare
+        Culori similare
       </button>
     </div>
   );

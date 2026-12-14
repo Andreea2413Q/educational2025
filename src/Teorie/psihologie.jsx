@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState,useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 // Roluri: titluri = magenta (#EE22D3) | subtitluri = cyan (#22d3ee) | evidențieri = alb / auriu (#EE3D22) | fundal = #0f0a1f
@@ -363,9 +363,9 @@ const Callout = ({ title, children }) => (
 
 // subtitlu = cyan
 const SubHeading = ({ children, color = '#22d3ee' }) => (
-  <h3 className="mb-6 text-left text-lg font-semibold md:mb-8 md:text-xl lg:mb-12 lg:text-2xl" style={{ color }}>
+  <h2 className="mb-6 text-left text-lg font-semibold md:mb-8 md:text-xl lg:mb-12 lg:text-2xl" style={{ color }}>
     {children}
-  </h3>
+  </h2>
 );
 
 // text de paragraf
@@ -401,8 +401,61 @@ const BulletList = ({ items }) => (
   </ul>
 );
 
+
+// ---------- SEO ----------
+const SEO_TITLE = 'Psihologia culorilor: emoții, comportament și marketing';
+const SEO_DESCRIPTION = 'Descoperă cum ne influențează culorile emoțiile și alegerile, ce înseamnă în diferite culturi și cum sunt folosite în marketing.';
+
+function useSeo() {
+  useEffect(() => {
+    const url = window.location.origin + window.location.pathname;
+    const previousTitle = document.title;
+    const previousLang = document.documentElement.lang;
+    document.title = SEO_TITLE;
+    document.documentElement.lang = 'ro';
+
+    const undo = [];
+    const add = (selector, tag, attrs, text = '') => {
+      const old = document.head.querySelector(selector);
+      const el = document.createElement(tag);
+      Object.entries(attrs).forEach(([key, value]) => el.setAttribute(key, value));
+      el.textContent = text;
+      if (old) old.replaceWith(el);
+      else document.head.appendChild(el);
+      undo.push(() => (old ? el.replaceWith(old) : el.remove()));
+    };
+    const meta = (key, name, content) =>
+      add(`meta[${key}="${name}"]`, 'meta', { [key]: name, content });
+
+    meta('name', 'description', SEO_DESCRIPTION);
+    add('link[rel="canonical"]', 'link', { rel: 'canonical', href: url });
+    meta('property', 'og:type', 'article');
+    meta('property', 'og:locale', 'ro_RO');
+    meta('property', 'og:title', SEO_TITLE);
+    meta('property', 'og:description', SEO_DESCRIPTION);
+    meta('property', 'og:url', url);
+    meta('name', 'twitter:card', 'summary');
+    add('#seo-jsonld', 'script', { id: 'seo-jsonld', type: 'application/ld+json' }, JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'LearningResource',
+      name: SEO_TITLE,
+      description: SEO_DESCRIPTION,
+      url,
+      inLanguage: 'ro',
+    }));
+
+    return () => {
+      undo.forEach((restore) => restore());
+      document.title = previousTitle;
+      document.documentElement.lang = previousLang;
+    };
+  }, []);
+}
+
+
 // ---------- Pagina ----------
 export default function PsychologyPage() {
+    useSeo();
   const navigate = useNavigate();
   const goTo = (path) => {
   window.scrollTo(0, 0);
